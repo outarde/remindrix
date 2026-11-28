@@ -322,7 +322,7 @@ pub fn parse_cron(cron: &str) -> Result<Cron, ReminderError> {
     Ok(cron_all)
 }
 
-/// Build the nearest datetime from the CRON expression.
+/// Build the nearest datetime from the CRON expression and validate its time in the future.
 pub fn build_cron_datetime(
     // cron: &str,
     cron_all: &Cron, 
@@ -335,6 +335,11 @@ pub fn build_cron_datetime(
 
     let utc_dt = next.timestamp();
     let civil_dt: CivilDateTime = next.datetime();
+
+    // Checking that the time is in the future.
+    if utc_dt <= Timestamp::now() {
+        Err(ReminderError::TimeInPast(next))?
+    }
 
     Ok((utc_dt, civil_dt))
 }
