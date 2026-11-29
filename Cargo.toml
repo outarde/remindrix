@@ -35,3 +35,4 @@ inquire = "^0.9.4"
 itertools = "0.15.0"
 tokio-cron-scheduler = { version = "0.15.1" }
 croner = { version = "4.0.3", default-features = false, features = ["jiff"] }
+shell-words = "1.1.1"
