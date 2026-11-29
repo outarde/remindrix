@@ -15,7 +15,7 @@ use jiff::{
 };
 use regex::Regex;
 use std::{string::ToString, str::FromStr, sync::{OnceLock, Arc}};
-use croner::{Cron, parser::{Seconds, CronParser}};
+use croner::{Cron};
 
 // app crates
 use crate::reminder::{ReminderError, ReminderData, DelegationType, ScheduleType, DayPeriod};
@@ -107,7 +107,7 @@ pub async fn process_natural_reminder(
     // Get schedule.
     let schedule = match parsed_reminder_data.schedule {
         Some(ref cron) => {
-            let cron_all = super::natural::parse_cron(cron)?;
+            let cron_all = super::parsers::parse_cron(cron)?;
             ScheduleType::Recurring(cron_all)
         },
         None => ScheduleType::Once
@@ -115,7 +115,7 @@ pub async fn process_natural_reminder(
 
     // Get datetime.
     let (utc_dt, civil_dt) = match schedule {
-        ScheduleType::Recurring(ref cron) => build_cron_datetime(&cron, cmd_ctx.settings.room.room_tz.clone())?,
+        ScheduleType::Recurring(ref cron) => super::parsers::build_cron_datetime(&cron, cmd_ctx.settings.room.room_tz.clone())?,
         ScheduleType::Once => build_datetime_utc(&parsed_reminder_data, &cmd_ctx)?
     };
 
@@ -309,37 +309,6 @@ fn build_datetime_utc(
             Err(ReminderError::TimeInPast(user_dt))?
         }
     } else { (utc_dt, civil_dt) };
-
-    Ok((utc_dt, civil_dt))
-}
-
-/// Parse Cron from the &str in the Cron Unix format.
-pub fn parse_cron(cron: &str) -> Result<Cron, ReminderError> {
-    // Configure the parser to disallow seconds.
-    let parser = CronParser::builder().seconds(Seconds::Disallowed).build();
-    let cron_all = parser.parse(cron).map_err(|_| ReminderError::InvalidCronExpression)?;
-    
-    Ok(cron_all)
-}
-
-/// Build the nearest datetime from the CRON expression and validate its time in the future.
-pub fn build_cron_datetime(
-    // cron: &str,
-    cron_all: &Cron, 
-    tz: TimeZone
-) -> Result<(Timestamp, CivilDateTime), ReminderError> {
-    // let cron_all = Cron::from_str(cron).map_err(|_| ReminderError::InvalidCronExpression)?;
-
-    let today = Zoned::now().with_time_zone(tz);
-    let next = cron_all.find_next_occurrence(&today, true).map_err(|_| ReminderError::NoCronTime)?;
-
-    let utc_dt = next.timestamp();
-    let civil_dt: CivilDateTime = next.datetime();
-
-    // Checking that the time is in the future.
-    if utc_dt <= Timestamp::now() {
-        Err(ReminderError::TimeInPast(next))?
-    }
 
     Ok((utc_dt, civil_dt))
 }

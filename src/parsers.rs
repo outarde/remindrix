@@ -21,6 +21,7 @@ use jiff::{
     Zoned, Span, ToSpan, tz::TimeZone, Timestamp,
     civil::{DateTime as CivilDateTime, Date, Time}
 };
+use croner::{Cron, parser::{Seconds, CronParser}};
 use std::string::ToString;
 
 use crate::handlers::RemindArgs;
@@ -386,4 +387,36 @@ fn parse_time_parts_ext(time_str: &str) -> Result<(String, String, DayPeriod), R
         1 => Ok((parts[0].to_string(), "00".to_string(), period)),
         _ => Err(ReminderError::InvalidTimeFormat)
     }
+}
+
+// === Cron ===
+/// Parse Cron from the &str in the Cron Unix format.
+pub fn parse_cron(cron: &str) -> Result<Cron, ReminderError> {
+    // Configure the parser to disallow seconds.
+    let parser = CronParser::builder().seconds(Seconds::Disallowed).build();
+    let cron_all = parser.parse(cron).map_err(|_| ReminderError::InvalidCronExpression)?;
+    
+    Ok(cron_all)
+}
+
+/// Build the nearest datetime from the CRON expression and validate its time in the future.
+pub fn build_cron_datetime(
+    // cron: &str,
+    cron_all: &Cron, 
+    tz: TimeZone
+) -> Result<(Timestamp, CivilDateTime), ReminderError> {
+    // let cron_all = Cron::from_str(cron).map_err(|_| ReminderError::InvalidCronExpression)?;
+
+    let today = Zoned::now().with_time_zone(tz);
+    let next = cron_all.find_next_occurrence(&today, false).map_err(|_| ReminderError::NoCronTime)?;
+
+    let utc_dt = next.timestamp();
+    let civil_dt: CivilDateTime = next.datetime();
+
+    // Checking that the time is in the future.
+    if utc_dt <= Timestamp::now() {
+        Err(ReminderError::TimeInPast(next))?
+    }
+
+    Ok((utc_dt, civil_dt))
 }
