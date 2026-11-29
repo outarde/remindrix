@@ -1,6 +1,9 @@
-use matrix_sdk::ruma::{
+use matrix_sdk::{
+    Room,
+    ruma::{
         UserId, OwnedUserId, OwnedRoomId, RoomId, EventId, OwnedEventId,
-        events::room::message::{RoomMessageEventContent},
+        events::room::message::{RoomMessageEventContent}
+    },
 };
 use tokio_rusqlite::{params, Connection};
 use jiff::{
@@ -95,15 +98,17 @@ pub enum ReminderError {
     #[error("error.invalid-schedule")] InvalidSchedule,
     #[error("error.invalid-cron-expression")] InvalidCronExpression,
     #[error("error.invalid-cron-time")] NoCronTime,
+    #[error("error.unable-update-recurring-time")] UpdateRecurringTime,
 
     #[error("status.no-message-relation")] NoMessageRelation,
-    #[error("status.not-updated")] StatusNotUpdated,
+    #[error("status.same-status-already")] SameStatusAlready(i64),
     #[error("error.reminder-buttons-not-added")] ButtonsNotAdded,
 
     #[error("error.unsafe-datetime")] JiffError(#[from] jiff::Error), 
     #[error("error.matrix")] MatrixError(#[from] matrix_sdk::Error),
 
-    #[error("error.send-message")] SendError,
+    #[error("error.get-room")] GetRoom,
+    #[error("error.send-reminder-message")] SendReminderMessage,
 
     #[error("list.unknown-scope")] ListUnknownScope,
     #[error("list.unknown-order")] ListUnknownOrder,
@@ -147,6 +152,11 @@ impl ReminderError {
 
                 let key = self.to_string(); 
                 let msg = t!(key, locale = locale);
+                msg.to_string()
+            },
+            // Separate Message for each status
+            ReminderError::SameStatusAlready(status) => {
+                let msg = t!(format!("{}.{}", self.to_string(), status), locale = locale);
                 msg.to_string()
             },
             _ => {
@@ -278,7 +288,7 @@ pub async fn schedule_reminder(
     // Check if it is recurring reminder.
     if let ScheduleType::Recurring(ref cron) = reminder.data.schedule {
         if let Err(e) = schedule_cron_reminder(ctx, reminder.clone(), cron.clone()).await {
-            tracing::error!("Recurring reminder #{} was not queued due to an scheduler error: {}", reminder.id, e);
+            tracing::error!(error = %e, "Recurring reminder #{} was not queued due to an scheduler error", reminder.id);
             return Err(ReminderError::SchedulerError);
         }
         else {
@@ -307,19 +317,7 @@ pub async fn schedule_reminder(
         tokio::time::sleep(std_duration).await;
 
         // Try to get the room after the sleep.
-        let room = match ctx.client.get_room(&reminder.data.room_id) {
-            Some(r) => r,
-            None => {
-                tracing::warn!("Room {} was not found for reminder #{}", &reminder.data.room_id, &reminder.id);
-            
-                if let Err(e) = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Missed).await {
-                    tracing::error!("Failed to update status for reminder: {:?}", e);
-                }
-
-                // End of the spawn.
-                return;
-            }
-        };
+        let room = try_get_room(ctx.clone(), &reminder.data.room_id, true, Some(&reminder.id)).await?;
 
         // Get Settings.
         let room_settings = ctx.settings_service.load_room(&reminder.data.room_id, Some(&room)).await;
@@ -329,13 +327,11 @@ pub async fn schedule_reminder(
 
         // If the message was sent successfully, update the status!
         match room.send(RoomMessageEventContent::text_markdown(msg)).await {
-            Ok(_) => {
-                if let Err(e) = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Sent).await {
-                    tracing::error!("Failed to update status for reminder: {:?}", e);
-                }
-            }
+            Ok(_) => ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Sent).await?,
             Err(e) => tracing::info!("Reminder #{} was not sent due to an error: {}", reminder.id, e)
         }
+
+        Ok::<_, anyhow::Error>(())
     });
 
     Ok(())
@@ -448,17 +444,17 @@ pub async fn schedule_cron_reminder(
                 let fresh_reminder = match get_scheduled_reminder(ctx_clone.clone(), reminder.id.clone()).await {
                     Ok(r) => r,
                     Err(e) => {
-                        tracing::warn!("The scheduled reminder #{} will be removed from the sending queue due to an event or an error: {:?}", reminder.id, e);
+                        tracing::warn!(warn = %e, "The scheduled reminder #{} will be removed from the sending queue due to an event or an error", reminder.id);
                         match scheduler_clone.shutdown().await {
                             Ok(_) => tracing::info!("The scheduler has been stopped."),
-                            Err(e) => tracing::error!("Scheduler stop error: {:?}", e),
+                            Err(e) => tracing::error!(error = %e, "Scheduler stop error"),
                         }
 
                         return;
                     }
                 };
 
-                send_recurring_reminder(ctx_clone.clone(), fresh_reminder, cron_clone.clone()).await;
+                let _ = send_recurring_reminder(ctx_clone.clone(), fresh_reminder, cron_clone.clone()).await;
             })
         })?
     ).await?;
@@ -466,7 +462,7 @@ pub async fn schedule_cron_reminder(
     let scheduler_clone = scheduler.clone();
     let _handle = tokio::spawn(async move { 
         if let Err(e) = scheduler_clone.start().await {
-            tracing::error!("The scheduler failed to launch for the reminder #{} due to an error: {:?}", reminder.id, e);
+            tracing::error!(error = %e, "The scheduler failed to launch for the reminder #{} due to an error", reminder.id);
         }
     });
 
@@ -487,22 +483,11 @@ async fn get_scheduled_reminder(ctx: Arc<super::BotContext>, reminder_id: i64) -
 }
 
 /// Manage sending of recurring reminder.
-async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder, cron: Cron) {
+async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder, cron: Cron) -> Result<(), ReminderError> {
     // Try to get the room.
-    let room = match ctx.client.get_room(&reminder.data.room_id) {
-        Some(r) => r,
-        None => {
-            tracing::warn!("Room {} was not found for reminder #{}", &reminder.data.room_id, &reminder.id);
-        
-            if let Err(e) = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Missed).await {
-                tracing::error!("Failed to update status for reminder: {:?}", e);
-            }
+    let room = try_get_room(ctx.clone(), &reminder.data.room_id, true, Some(&reminder.id)).await?;
 
-            // End of the spawn.
-            return;
-        }
-    };
-
+    // Get a context.
     let cmd_ctx = CommandContext::new(get_reminder_target_user(&reminder.data), room.clone(), ctx.clone()).await;
 
     // Get Settings.
@@ -520,9 +505,9 @@ async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder
             // Update reminder's target time
             if let Err(e) = update_recurring_time(ctx.clone(), reminder.id.clone(), &cron, cmd_ctx.settings.room.room_tz.clone()).await {
                 tracing::error!(
-                    "Failed to get or update target time for recurring reminder #{}: {:?}. The reminder will repeat until the bot is restarted",
-                    reminder.id,
-                    e
+                    error = %e,
+                    "Failed to get or update target time for recurring reminder #{}. The reminder will repeat until the bot is restarted",
+                    reminder.id
                 );
             }
             /*
@@ -538,31 +523,25 @@ async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder
             id
         }
         Err(e) => {
-            tracing::info!("Reminder #{} was not sent due to an error: {}", reminder.id, e);
-            if let Err(e) = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Missed).await {
-                tracing::error!("Failed to update status for recurring reminder: {:?}", e);
-            }
+            tracing::error!(error = %e, "Reminder #{} was not sent due to an error", reminder.id);
+            let _ = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Missed).await;
 
-            return;
+            return Err(ReminderError::SendReminderMessage);
         }
     };
 
     // Save the link between the reminder and the message.
-    match set_relation_and_buttons(&cmd_ctx, &reminder, &message_id).await {
-        Ok(()) => (),
-        // Stop all future reminders if an error occurs, 
-        // __since there will be no button available to disable them__.
-        Err(e) => {
-            let msg = t!(e.to_string(), locale = &cmd_ctx.settings.room.room_lang);
-            let _ = cmd_ctx.msng.text_md(&msg).await;
+    // Stop all future reminders if an error occurs, 
+    // __since there will be no button available to disable them__.
+    if let Err(e) = set_relation_and_buttons(&cmd_ctx, &reminder, &message_id).await {
+        let msg = t!(e.to_string(), locale = &cmd_ctx.settings.room.room_lang);
+        let _ = cmd_ctx.msng.text_md(&msg).await;
 
-            if let Err(e) = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Missed).await {
-                tracing::error!("Failed to update status for recurring reminder: {:?}", e);
-            }
-
-            return;
-        }
+        let _ = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Missed).await;
+        return Err(e);
     }
+
+    Ok(())
 }
 
 /// Save relation between the reminder and the message and send buttons below the message.
@@ -599,68 +578,15 @@ pub async fn set_relation_and_buttons(cmd_ctx: &CommandContext, reminder: &Remin
     Ok(())
 }
 
-/// Try to set next target time based on the cron pattern.
-async fn update_recurring_time(ctx: Arc<super::BotContext>, id: i64, cron: &Cron, tz: TimeZone) -> anyhow::Result<()> {
-    /*let Ok((utc_dt, civil_dt)) = super::natural::build_cron_datetime(cron, tz.clone()).await else {
-        return Err(anyhow::anyhow!("Failed to get the next target time for recurring reminder: {:?}", id));
-    };*/
-    
-    let (utc_dt, civil_dt) = super::natural::build_cron_datetime(cron, tz.clone()).map_err(|_|
-        anyhow::anyhow!("Failed to get the next target time for recurring reminder: {:?}", id)
+/// Set next target time based on the cron pattern.
+async fn update_recurring_time(ctx: Arc<super::BotContext>, id: i64, cron: &Cron, tz: TimeZone) -> anyhow::Result<()> {    
+    let (utc_dt, civil_dt) = super::parsers::build_cron_datetime(cron, tz.clone()).map_err(|e|
+        anyhow::anyhow!("Failed to get the next target time for recurring reminder: {:?}", e)
     )?;
     ctx.db_ctx.reminders.update_reminder_time(id, utc_dt, civil_dt).await?;
 
     Ok(())
-
-    /*
-    let Ok((utc_dt, civil_dt)) = super::natural::build_cron_datetime(cron, tz.clone()).await else {
-        tracing::error!("Failed to get the next target time for recurring reminder: {:?}", id);
-        return;
-    };
-            
-    if let Err(e) = ctx.db_ctx.reminders.update_reminder_time(id, utc_dt, civil_dt).await {
-        tracing::error!("Failed to update target time for recurring reminder: {:?}", e);
-    }
-    */
 }
-
-/*
-async fn prepare_for_sending(ctx: Arc<super::BotContext>, reminder_id: i64, room_id: &RoomId) -> anyhow::Result<(Room, RoomSettings)> {
-    // Check if the reminder was cancelled.
-    let reminder_status = ctx.db_ctx.reminders.get_reminder_status(reminder_id.clone()).await;
-    match reminder_status {
-        Ok(s) => {
-            match s {
-                ReminderStatus::Cancelled || ReminderStatus::Sent => return anyhow::anyhow!("Err"),
-                _ => ()
-            }
-        },
-        Err(e) => {
-            tracing::error!("Failed to check reminder #{} status: {:?}", reminder.id, e);
-            return Err(e.into());
-        }
-    }
-
-    // Try to get the room.
-    let room = match ctx.client.get_room(&reminder.data.room_id) {
-        Some(r) => r,
-        None => {
-            tracing::warn!("Room {} was not found for reminder #{}", &reminder.data.room_id, &reminder.id);
-        
-            if let Err(e) = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Missed).await {
-                tracing::error!("Failed to update status for reminder: {:?}", e);
-            }
-
-            return anyhow::anyhow!("Err");
-        }
-    };
-
-    // Get Settings.
-    let room_settings = ctx.settings_service.load_room(&reminder.data.room_id, Some(&room)).await;
-
-    Ok((room, room_settings))
-}
-*/
 
 // ===== Restore =====
 /// Restores all future (or missed) reminders from the database.
@@ -735,21 +661,7 @@ async fn summary_missed(
         let ctx_clone = ctx.clone();
 
         tokio::spawn(async move {
-            // If the room is unavailable, we mark the reminders as missed 
-            // so they do not load every time the bot restarts.
-            let room = match ctx_clone.client.get_room(&room_id) {
-                Some(r) => r,
-                None => {
-                    tracing::warn!("Room {} was not found for the summary. All reminders in this room have been marked as missed", &room_id);
-                    if let Err(e) = ctx_clone.db_ctx.reminders.update_reminder_status_by_room(&room_id, ReminderStatus::Missed).await {
-                        tracing::error!("Failed to update status to missed for room {}: {:?}", room_id, e);
-                    }
-
-                    // End of the spawn.
-                    return;
-                }
-            };
-
+            let room = try_get_room(ctx_clone.clone(), &room_id, true, None).await?;
             let room_settings = ctx_clone.settings_service.load_room(&room_id, None).await;
 
             // Sorting by time and combining into a summary, can also be numbered.
@@ -779,14 +691,18 @@ async fn summary_missed(
                 sum = summary
             );
 
-            // Update status for the sent reminders.
-            if room.send(RoomMessageEventContent::text_markdown(message)).await.is_ok() {
-                let ids: Vec<i64> = reminders.iter().map(|r| r.id).collect();
-                tracing::info!("Missed reminders #{:?} has been sent", ids);
-                if let Err(e) = ctx_clone.db_ctx.reminders.update_reminders_status(ids, ReminderStatus::Missed).await {
-                    tracing::error!("Failed to update status to sent for ids {}: {:?}", room_id, e);
-                }
-            }
+            // Sent.
+            let _ = room.send(RoomMessageEventContent::text_markdown(message)).await.map_err(|_| {
+                ReminderError::SendReminderMessage
+            })?;
+            
+            let ids: Vec<i64> = reminders.iter().map(|r| r.id).collect();
+            tracing::info!("Missed reminders #{:?} has been sent to the room", ids);
+            
+            // Update statuses for sent reminders.
+            let _ = ctx_clone.db_ctx.reminders.update_reminders_status(ids, ReminderStatus::Missed).await?;
+
+            Ok::<_, anyhow::Error>(())
         });
     }
 
@@ -802,21 +718,7 @@ async fn summary_missed_recurring(
         let ctx_clone = ctx.clone();
 
         tokio::spawn(async move {
-            // If the room is unavailable, we mark the reminders as missed 
-            // so they do not load every time the bot restarts.
-            let room = match ctx_clone.client.get_room(&room_id) {
-                Some(r) => r,
-                None => {
-                    tracing::warn!("Room {} was not found for the summary. All reminders in this room have been marked as missed", &room_id);
-                    if let Err(e) = ctx_clone.db_ctx.reminders.update_reminder_status_by_room(&room_id, ReminderStatus::Missed).await {
-                        tracing::error!("Failed to update status to missed for room {}: {:?}", room_id, e);
-                    }
-
-                    // End of the spawn.
-                    return;
-                }
-            };
-
+            let room = try_get_room(ctx_clone.clone(), &room_id, true, None).await?;
             let room_settings = ctx_clone.settings_service.load_room(&room_id, None).await;
 
             // Sorting by time and combining into a summary, can also be numbered.
@@ -871,30 +773,51 @@ async fn summary_missed_recurring(
             );
 
             // Send the summary.
-            if room.send(RoomMessageEventContent::text_markdown(message)).await.is_ok() {
-                let ids: Vec<i64> = reminders.iter().map(|r| r.id).collect();
-                tracing::info!("Missed recurring reminders #{:?} has been sent in a summary and will be queued for the next target time", ids);
-            }
+            let _ = room.send(RoomMessageEventContent::text_markdown(message)).await.map_err(|_| {
+                ReminderError::SendReminderMessage
+            })?;
+            
+            let ids: Vec<i64> = reminders.iter().map(|r| r.id).collect();
+            tracing::info!("
+                Missed recurring reminders #{:?} has been sent in a summary and will be queued for the next \
+                target time",
+                ids
+            );
 
             // Set new target times and schedule recurring reminders again.
             let mut ids: Vec<i64> = Vec::new();
+            
             for reminder in &reminders {
                 // Update reminder's target time to prevent new summary after bot reloading
                 let ScheduleType::Recurring(ref cron) = reminder.data.schedule else { continue };
                 
                 // Mark as missed, send an error and go to the next reminder if time was not updated.
-                if let Err(e) = update_recurring_time(ctx_clone.clone(), reminder.id.clone(), &cron, room_settings.room_tz.clone()).await {
-                    tracing::error!("
-                        Failed to get or update target time for recurring reminder #{}: {:?}. The reminder will be marked as missed and will not be sent to the queue.",
-                        reminder.id, e
+                if let Err(e) = update_recurring_time(
+                    ctx_clone.clone(),
+                    reminder.id.clone(),
+                    &cron, 
+                    room_settings.room_tz.clone()
+                ).await {
+                    tracing::error!(
+                        error = %e,
+                        "Failed to get or update target time for recurring reminder #{}. The reminder \
+                        will be marked as missed and will not be sent to the queue",
+                        reminder.id
                     );
                     
-                    // Discard (mark as missed) to prevent its appearance each bot reloading
-                    if let Err(e) = ctx_clone.db_ctx.reminders.update_reminder_status(reminder.id.clone(), ReminderStatus::Missed).await {
-                        tracing::error!("Failed to mark recurring reminder as missed: {:?}", e);
-                    }
+                    // Discard it (mark as missed) to prevent its appearance each bot reloading
+                    let _ = ctx_clone
+                        .db_ctx
+                        .reminders
+                        .update_reminder_status(reminder.id.clone(), ReminderStatus::Missed)
+                        .await;
 
-                    let msg = t!("error.unable-update-recurring-time", locale = room_settings.room_lang.as_ref(), id = reminder.id, text = reminder.data.text);
+                    let msg = t!(
+                        ReminderError::UpdateRecurringTime.to_string(),
+                        locale = room_settings.room_lang.as_ref(),
+                        id = reminder.id,
+                        text = reminder.data.text
+                    );
                     let _ = room.send(RoomMessageEventContent::text_markdown(msg)).await;
 
                     continue;
@@ -908,6 +831,8 @@ async fn summary_missed_recurring(
 
                 ids.push(reminder.id);
             }
+
+            Ok::<_, anyhow::Error>(())
         });
     }
 
@@ -915,6 +840,49 @@ async fn summary_missed_recurring(
 }
 
 // ===== Service =====
+/// Get a room by its ID. If this is not possible, 
+/// it marks all reminders in that room - or just reminder_id if it is Some - as missed.
+async fn try_get_room(
+    ctx: Arc<super::BotContext>,
+    room_id: &RoomId, 
+    update_status: bool,
+    reminder_id: Option<&i64>
+) -> Result<Room, ReminderError> {
+    match ctx.client.get_room(room_id) {
+        Some(r) => Ok(r),
+        // If the room is unavailable, we mark one reminder or all reminders in the room as missed 
+        // so they do not load every time the bot restarts.
+        None => {
+            tracing::warn!("The room {} was not accessible to the bot", &room_id);
+            if update_status {
+                // One reminder
+                match reminder_id{
+                    Some(id) => {
+                        if let Ok(_) = ctx.db_ctx.reminders.update_reminder_status(id.clone(), ReminderStatus::Missed).await {
+                            tracing::info!("
+                                Reminder #{} status have been updated to missed \
+                                due to a lack of access to its room",
+                                id
+                            );
+                        }
+                    },
+                    // All reminders in the room
+                    None => {
+                        if let Ok(_) = ctx.db_ctx.reminders.update_reminder_status_by_room(&room_id, ReminderStatus::Missed).await {
+                            tracing::info!("
+                                All statuses for the room have been updated to missed \
+                                due to a lack of access to the room
+                            ");
+                        }
+                    }
+                }
+            }
+
+            Err(ReminderError::GetRoom)
+        }
+    }
+}
+
 /// Check if reminder time as string can be parsed. Used in the cli.rs.
 pub fn is_time_valid(time_str: &str) -> bool {
     let parts: Vec<&str> = time_str.split(':').collect();
