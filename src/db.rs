@@ -281,14 +281,16 @@ impl ReminderRepository {
     }
 
     /// Update the status of a single reminder by its ID.
-    pub async fn update_reminder_status(&self, id: i64, status: ReminderStatus) -> Result<(), tokio_rusqlite::Error> {
+    pub async fn update_reminder_status(&self, id: i64, status: ReminderStatus) -> Result<(), ReminderError> {
         let conn = self.conn.clone();
 
         let _ = conn.call(move |c| {
             c.execute("UPDATE reminders SET status = ?1 WHERE id = ?2", params![status as i64, id])?;
             
             Ok(())
-        }).await?;
+        }).await.inspect_err(|e| {
+            tracing::error!(error = %e, "Failed to update reminder #{} status to {:?}", id, status);
+        })?;
         
         Ok(())
     }
@@ -296,13 +298,15 @@ impl ReminderRepository {
     /// Update all reminder statuses in the Room.
     pub async fn update_reminder_status_by_room(&self, room_id: &RoomId, status: ReminderStatus) -> Result<(), ReminderError> {
         let conn = self.conn.clone();
-        let room_id = room_id.to_string();
+        let s_room_id = room_id.to_string();
 
         let _ = conn.call(move |c| {
-            c.execute("UPDATE reminders SET status = ?1 WHERE room_id = ?2", params![status as i64, room_id])?;
+            c.execute("UPDATE reminders SET status = ?1 WHERE room_id = ?2", params![status as i64, s_room_id])?;
             
             Ok(())
-        }).await?;
+        }).await.inspect_err(|e| {
+            tracing::error!(error = %e, "Failed to update reminders status in room {:?} to {:?}", room_id, status);
+        })?;
         
         Ok(())
     }
@@ -326,7 +330,9 @@ impl ReminderRepository {
             c.execute(&query, params)?;
             
             Ok(())
-        }).await?;
+        }).await.inspect_err(|e| {
+            tracing::error!(error = %e, "Failed to update reminders #{:?} status to {:?}", placeholders, status);
+        })?;
         
         Ok(())
     }
@@ -431,7 +437,7 @@ impl ReminderRepository {
 
             if prev_status == status {
                 tx.commit()?;
-                return Err(ReminderError::StatusNotUpdated);
+                return Err(ReminderError::SameStatusAlready(prev_status as i64));
             }
 
             tx.execute(
@@ -491,8 +497,14 @@ impl ReminderRepository {
                 DELETE FROM message_states 
                 WHERE key = ?1 AND value IN ({})
                 RETURNING event_id;", placeholders);
+
+            let mut all_params: Vec<String> = vec![StateKey::ReminderMessage.to_string()];
+            let ids: Vec<String> = ids.iter().map(|s| s.to_string()).collect();
+            all_params.extend(ids.into_iter());
+            let params = tokio_rusqlite::params_from_iter(all_params);
+
             let mut stmt = conn.prepare(&query)?;
-            let mut rows = stmt.query(params![&StateKey::ReminderMessage.to_string()])?;
+            let mut rows = stmt.query(params)?;
             
             /*
             let mut result: Vec<OwnedEventId> = Vec::new();
@@ -574,9 +586,15 @@ impl ReminderRepository {
             let query = format!("
                 DELETE FROM message_states 
                 WHERE key = ?1 AND event_id IN ({})
-                RETURNING value;", placeholders);
+                RETURNING room_id, value;", placeholders);
+
+            let mut all_params: Vec<String> = vec![StateKey::ReminderButtons.to_string()];
+            let messages: Vec<String> = messages.iter().map(|s| s.to_string()).collect();
+            all_params.extend(messages.into_iter());
+            let params = tokio_rusqlite::params_from_iter(all_params);
+
             let mut stmt = conn.prepare(&query)?;
-            let mut rows = stmt.query(params![StateKey::ReminderButtons.to_string()])?;
+            let mut rows = stmt.query(params)?;
 
             let mut result: Vec<RawReminderButtons> = Vec::new();
             
