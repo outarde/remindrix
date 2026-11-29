@@ -154,7 +154,7 @@ impl BotCommand {
 /// **CLI** (Command Lined Interface) or **Pro mode** allows you to create reminders 
 /// using syntax similar to that used in the terminal
 #[derive(Parser, Debug)]
-// #[command(no_binary_name = true)]
+#[command(no_binary_name = true)] // so clap would not require app name at the first place
 pub struct RemindArgs {
     /// **Reminder date** as numbers, without spaces. 
     /// Supported characters as separators: `.`, `/`, `-`. A day without a month or year can be specified
@@ -195,14 +195,7 @@ pub struct RemindArgs {
     #[arg(short, long)]
     pub interval: bool,
 
-    /*
-    /// Parse Unix-style **Cron** expression within the text in the following format:
-    /// (cron: * * * * *)
-    #[arg(short, long)]
-    pub cron: bool,
-    */
-
-    /// Unix-style **Cron** expression.
+    /// Vixie-style **Cron** expression in quotation marks, excluding seconds.
     #[arg(short, long)]
     pub cron: Option<String>,
 }
@@ -211,6 +204,10 @@ impl RemindArgs {
     /// Checks whether the fields of the structure that allow to determine 
     /// that the user actually entered a CLI command are Some.
     pub fn enough_options_are_some(&self) -> bool {
+        if self.cron.is_some() {
+            return true;
+        }
+
         let options = [
             self.day.as_ref(),
             self.month.as_ref(),
@@ -220,7 +217,6 @@ impl RemindArgs {
             self.min.as_ref(),
             self.time.as_ref(),
             self.room.as_ref(),
-            self.cron.as_ref(),
         ];
 
         options.iter().find(|opt| opt.is_some()).is_some()
@@ -466,15 +462,18 @@ pub async fn handle_remind(
     cmd_ctx: CommandContext,
 ) -> Result<(), OutputError> {
 
-    let args: Vec<&str> = args_str.split_whitespace().collect();
+    // let args: Vec<&str> = args_str.split_whitespace().collect();
+    let args: Vec<String> = shell_words::split(args_str).unwrap_or_else(|_| Vec::new());
+    // let args: Vec<&str> = args.iter().map(AsRef::as_ref).collect();
+    
     // clap requires some command at the first place
-    let mut clap_input = vec!["remind"];
-    clap_input.extend(&args);
+    // let mut clap_input = vec!["remind"];
+    // clap_input.extend(&args);
 
     // Try to parse in CLI mode at first.
     // try_parse_from() from clap only throws an error when there is a parsing error, 
     // not when there are empty values, so we put it in another function.
-    match process_cli_reminder(clap_input, event.clone(), cmd_ctx.clone()).await {
+    match process_cli_reminder(args, event.clone(), cmd_ctx.clone()).await {
         Ok(_) => Ok(()),
         Err(CliError::ClapError(clap_err)) => {
             // If user wants to print --help.
@@ -499,7 +498,7 @@ pub async fn handle_remind(
 /// Create reminder with CLI recognition.
 /// Extended capabilities such as reminder for other user, intervals, etc.
 pub async fn process_cli_reminder(
-    args_str: Vec<&str>,
+    args_str: Vec<String>,
     event: OriginalSyncRoomMessageEvent,
     cmd_ctx: CommandContext,
 ) -> Result<(), CliError> {
@@ -557,7 +556,7 @@ pub async fn process_cli_reminder(
     // Get a schedule.
     let schedule = match args.cron {
         Some(ref cron) => {
-            let cron_all = super::natural::parse_cron(cron)?;
+            let cron_all = super::parsers::parse_cron(cron)?;
             ScheduleType::Recurring(cron_all)
         },
         None => ScheduleType::Once
@@ -565,7 +564,7 @@ pub async fn process_cli_reminder(
 
     // Get times.
     let (utc_dt, civil_dt) = match schedule {
-        ScheduleType::Recurring(ref cron) => super::natural::build_cron_datetime(&cron, cmd_ctx.settings.room.room_tz.clone())?,
+        ScheduleType::Recurring(ref cron) => super::parsers::build_cron_datetime(&cron, cmd_ctx.settings.room.room_tz.clone())?,
         ScheduleType::Once => resolve_target_dt(date, time, &tz)?
     };
 
@@ -617,23 +616,23 @@ async fn handle_status_update(
             match super::list::from_raw_reminders(cmd_ctx.ctx.clone(), vec![r]) {
                 Ok(rm) => rm[0].clone(),
                 Err(e) => {
-                    tracing::warn!("Error parsing a reminder for the message {} when attempt to update its status: {}", message_id, e);
+                    tracing::error!("
+                        Error parsing a reminder for the message {} when attempt to update its status: {}",
+                        message_id, e
+                    );
                     return Ok(())
                 }
             }
         },
         // Mute this error: a reaction can be sent to a message that was never a reminder message.
         Err(ReminderError::NoMessageRelation) => {
-            tracing::warn!("Could not find a reminder for the message: {}", message_id);
+            tracing::warn!("
+                Could not find a reminder to update its status for the message: {} \
+                However, the message might never has been intended as a reminder.",
+                message_id
+            );
             return Ok(())
         },
-        /*
-        Err(ReminderError::StatusNotUpdated) => {
-            let msg = t!("status.not-updated.1", locale = &cmd_ctx.settings.room.room_lang);
-            cmd_ctx.msng.text_plain(&msg).await;
-            return Ok(())
-        },
-        */
         Err(e) => {
             return Err(e.into());
         }
@@ -657,7 +656,8 @@ async fn handle_status_update(
     };
     let reply = Reply {
         event_id: message_id.to_owned(),
-        enforce_thread: EnforceThread::Threaded(ReplyWithinThread::Yes),
+        // enforce_thread: EnforceThread::Threaded(ReplyWithinThread::Yes),
+        enforce_thread: EnforceThread::Unthreaded,
         add_mentions: AddMentions::No
     };
     let _ = cmd_ctx.msng.reply_with_event_id(&msg, reply).await;
@@ -665,7 +665,7 @@ async fn handle_status_update(
     // Strikethrough reminder's text
     if cmd_ctx.bot_config().strikethrough_marked_sent {
         let prev_msg = super::reminder::format_reminder_text(&reminder.data, &cmd_ctx.settings.room.room_lang);
-        let new_msg = format!("~{}~", prev_msg);
+        let new_msg = format!("<s>{}</s>", prev_msg);
         let _ = cmd_ctx.msng.edit_message(&message_id, &new_msg).await;
     }
     
@@ -720,7 +720,7 @@ pub async fn handle_list(
     let message = super::list::get_list_message_by_date(raw_reminders, &page_state, &cmd_ctx).await?;
 
     // Get event id for the sent message.
-    let event_id = cmd_ctx.msng.text_md_long_with_event_id(&message).await.map_err(|_| ReminderError::SendError)?;
+    let event_id = cmd_ctx.msng.text_md_long_with_event_id(&message).await.map_err(|_| ReminderError::SendReminderMessage)?;
     
     // Save event to message_states.
     let _ = cmd_ctx.ctx.db_ctx.list.set_list_page(&event_id, cmd_ctx.room.room_id(), &page_state).await?;
@@ -805,7 +805,7 @@ async fn handle_list_flipping(
 
     // Send a new message or edit the current.
     if cmd_ctx.bot_config().messages_for_pages {
-        let event_id = cmd_ctx.msng.text_md_with_event_id(&message).await.map_err(|_| ReminderError::SendError)?;
+        let event_id = cmd_ctx.msng.text_md_with_event_id(&message).await.map_err(|_| ReminderError::SendReminderMessage)?;
         
         // Remove previous PageState and then set new ones
         let _ = cmd_ctx.ctx.db_ctx.list.remove_list_page(&target_event_id, &room_id).await; // mute db error since there is automatic cleaning
@@ -821,11 +821,11 @@ async fn handle_list_flipping(
             enforce_thread: EnforceThread::Threaded(ReplyWithinThread::No),
             add_mentions: AddMentions::No
         };
-        let _ = cmd_ctx.msng.reply_with_event_id(&message, reply).await.map_err(|_| ReminderError::SendError)?;
+        let _ = cmd_ctx.msng.reply_with_event_id(&message, reply).await.map_err(|_| ReminderError::SendReminderMessage)?;
         let _ = cmd_ctx.ctx.db_ctx.list.set_list_page(&target_event_id, &room_id, &page_state).await?;
     }
     else {
-        let _ = cmd_ctx.msng.edit_message(&target_event_id, &message).await.map_err(|_| ReminderError::SendError)?;
+        let _ = cmd_ctx.msng.edit_message(&target_event_id, &message).await.map_err(|_| ReminderError::SendReminderMessage)?;
         let _ = cmd_ctx.ctx.db_ctx.list.set_list_page(&target_event_id, &room_id, &page_state).await?;
     }
 
