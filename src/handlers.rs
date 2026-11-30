@@ -654,20 +654,32 @@ async fn handle_status_update(
             )
         }
     };
-    let reply = Reply {
-        event_id: message_id.to_owned(),
-        // enforce_thread: EnforceThread::Threaded(ReplyWithinThread::Yes),
-        enforce_thread: EnforceThread::Unthreaded,
-        add_mentions: AddMentions::No
-    };
-    let _ = cmd_ctx.msng.reply_with_event_id(&msg, reply).await;
+
+    // Send reaction or successfull message
+    if cmd_ctx.bot_config().send_reactions {
+        cmd_ctx.msng.react(message_id.to_owned(), super::messaging::MessageReaction::RaisedHand).await;
+    } else {
+        let reply = Reply {
+            event_id: message_id.to_owned(),
+            // enforce_thread: EnforceThread::Threaded(ReplyWithinThread::Yes),
+            enforce_thread: EnforceThread::Unthreaded,
+            add_mentions: AddMentions::No
+        };
+        let _ = cmd_ctx.msng.reply_with_event_id(&msg, reply).await;
+    }
 
     // Strikethrough reminder's text
+    /*
     if cmd_ctx.bot_config().strikethrough_marked_sent {
-        let prev_msg = super::reminder::format_reminder_text(&reminder.data, &cmd_ctx.settings.room.room_lang);
-        let new_msg = format!("<s>{}</s>", prev_msg);
-        let _ = cmd_ctx.msng.edit_message(&message_id, &new_msg).await;
+        let prev_msg = super::reminder::format_reminder_text(
+            &reminder.data,
+            &cmd_ctx.settings.room.room_lang,
+            super::reminder::MessageType::Notification
+        );
+        let new_msg = format!("~{}~", &prev_msg);
+        let _ = cmd_ctx.msng.edit_message(&message_id, new_msg).await;
     }
+    */
     
     // Remove relations and buttons
     let messages_ids = cmd_ctx.ctx.db_ctx.reminders.remove_and_get_relations_for_ids(vec![reminder.id.clone()]).await?;
