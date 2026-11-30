@@ -522,7 +522,7 @@ reminder.saved:
   ru: ⏲️ Напомню %{date} в %{time}
   uk: ⏲️ Нагадаю %{date} у %{time}
 
-reminder.new:
+reminder.notification.personal:
   en: >
     🟢 %{text}
   de: >
@@ -549,7 +549,7 @@ reminder.new:
     🟢 %{text}
   uk: >
     🟢 %{text}
-reminder.new-to-from:
+reminder.notification.user-delegated:
   en: >
     🟢 A reminder from %{from} for %{to}: %{text}
   de: >
@@ -576,7 +576,7 @@ reminder.new-to-from:
     🟢 Напоминание от %{from} для %{to}: %{text}
   uk: >
     🟢 Вам нагадування від %{from} для %{to}: %{text}
-reminder.new-from:
+reminder.notification.room-delegated:
   en: >
     🟢 A reminder from %{from}: %{text}
   de: >
@@ -604,87 +604,113 @@ reminder.new-from:
   uk: >
     🟢 Вам нагадування від %{from}: %{text}
 
-reminder.recurring.new:
+reminder.recurring.notification.personal:
   en: >
-    🔃 %{text} (cron: %{cron_desc})
+    🔃 %{text} (%{cron_desc})
   de: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   fr: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   it: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   es: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   sv: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   pl: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   cs: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   fi: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   ja: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   zh: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   ru: >
-    🔃 %{text}
+    🔃 %{text} (%{cron_pattern})
   uk: >
-    🔃 %{text}
-reminder.recurring.new-to-from:
-  en: >
+    🔃 %{text} (%{cron_pattern})
+reminder.recurring.notification.user-delegated:
+  en: |
     🔃 A reminder from %{from} for %{to}: %{text}
-  de: >
+    (%{cron_desc})
+  de: |
     🔃 Eine Erinnerung von %{from} für %{to}: %{text}
-  fr: >
+    (%{cron_pattern})
+  fr: |
     🔃 Un rappel de %{from} pour %{to}: %{text}
-  it: >
+    (%{cron_pattern})
+  it: |
     🔃 Un promemoria da %{from} per %{to}: %{text}
-  es: >
+    (%{cron_pattern})
+  es: |
     🔃 Un recordatorio de %{from} para %{to}: %{text}
-  sv: >
+    (%{cron_pattern})
+  sv: |
     🔃 En påminnelse från %{from} till %{to}: %{text}
-  pl: >
+    (%{cron_pattern})
+  pl: |
     🔃 Przypomnienie od %{from} dla %{to}: %{text}
-  cs: >
+    (%{cron_pattern})
+  cs: |
     🔃 Připomínka od %{from} pro %{to}: %{text}
-  fi: >
+    (%{cron_pattern})
+  fi: |
     🔃 Muistutus lähettäjältä %{from} vastaanottajalle %{to}: %{text}
-  ja: >
+    (%{cron_pattern})
+  ja: |
     🔃 %{from}から%{to}へのリマインダー: %{text}
-  zh: >
+    (%{cron_pattern})
+  zh: |
     🔃 来自 %{from} 给 %{to} 的提醒: %{text}
-  ru: >
+    (%{cron_pattern})
+  ru: |
     🔃 Напоминание от %{from} для %{to}: %{text}
-  uk: >
+    (%{cron_pattern})
+  uk: |
     🔃 Вам нагадування від %{from} для %{to}: %{text}
-reminder.recurring.new-from:
-  en: >
+    (%{cron_pattern})
+reminder.recurring.notification.room-delegated:
+  en: |
     🔃 A reminder from %{from}: %{text}
-  de: >
+    (%{cron_desc})
+  de: |
     🔃 Sie haben eine Erinnerung von %{from}: %{text}
-  fr: >
+    (%{cron_pattern})
+  fr: |
     🔃 Vous avez un rappel de %{from}: %{text}
-  it: >
+    (%{cron_pattern})
+  it: |
     🔃 Hai ricevuto un promemoria da %{from}: %{text}
-  es: >
+    (%{cron_pattern})
+  es: |
     🔃 Tienes un recordatorio de %{from}: %{text}
-  sv: >
+    (%{cron_pattern})
+  sv: |
     🔃 Du har en påminnelse från %{from}: %{text}
-  pl: >
+    (%{cron_pattern})
+  pl: |
     🔃 Masz przypomnienie od %{from}: %{text}
-  cs: >
+    (%{cron_pattern})
+  cs: |
     🔃 Máte připomenutí od %{from}: %{text}
-  fi: >
+    (%{cron_pattern})
+  fi: |
     🔃 Sinulla on muistutus käyttäjältä %{from}: %{text}
-  ja: >
+    (%{cron_pattern})
+  ja: |
     🔃 %{from} からリマインダーが届いています: %{text}
-  zh: >
+    (%{cron_pattern})
+  zh: |
     🔃 您收到来自 %{from} 的提醒：%{text}
-  ru: >
+    (%{cron_pattern})
+  ru: |
     🔃 Вам напоминание от %{from}: %{text}
-  uk: >
+    (%{cron_pattern})
+  uk: |
     🔃 Вам нагадування від %{from}: %{text}
+    (%{cron_pattern})
 
 reminder.missed:
   en: |
@@ -730,8 +756,44 @@ reminder.missed-recurring:
   en: |
     ⌛ Missed recurring reminders in this room: 
     %{sum}
+  de: |
+    ⌛ Verpasste wiederkehrende Erinnerungen in diesem Raum:
+    %{sum}
+  fr: |
+    ⌛ Rappels récurrents manqués dans cette salle :
+    %{sum}
+  it: |
+    ⌛ Promemoria ricorrenti persi in questa stanza:
+    %{sum}
+  es: |
+    ⌛ Recordatorios recurrentes omitidos en esta sala:
+    %{sum}
+  sv: |
+    ⌛ Missade återkommande påminnelser i det här rummet:
+    %{sum}
+  pl: |
+    ⌛ Pominięte cykliczne przypomnienia w tym pomieszczeniu:
+    %{sum}
+  cs: |
+    ⌛ Zmeškaná opakující se připomenutí v této místnosti:
+    %{sum}
+  fi: |
+    ⌛ Tässä huoneessa väliin jääneet toistuvat muistutukset:
+    %{sum}
+  ja: |
+    ⌛ このルームで見逃した定期リマインダー:
+    %{sum}
+  zh: |
+    ⌛ 此房间内错过的周期性提醒：
+    %{sum}
+  ru: |
+    ⌛ Пропущенные повторяющиеся напоминания в этой комнате:
+    %{sum}
+  uk: |
+    ⌛ Пропущені повторювані нагадування в цій кімнаті:
+    %{sum}
 
-reminder.list:
+reminder.summary-item.personal:
   en: >
     %{text} on %{date} at %{time}
   de: >
@@ -758,17 +820,186 @@ reminder.list:
     %{text} (%{date} в %{time})
   uk: >
     %{text} (%{date} у %{time})
-reminder.list-recurring:
+reminder.summary-item.user-delegated:
   en: >
     %{text} on %{date} at %{time}
-    🔁 %{cron_desc}, next is %{next}
+  de: >
+    %{text} am %{date} um %{time}
+  fr: >
+    %{text} le %{date} à %{time}
+  it: >
+    %{text} il %{date} alle %{time}
+  es: >
+    %{text} el %{date} a las %{time}
+  sv: >
+    %{text} den %{date} kl. %{time}
+  pl: >
+    %{text} w dniu %{date} o godzinie %{time}
+  cs: >
+    %{text} dne %{date} v %{time}
+  fi: >
+    %{text} päivänä %{date} kello %{time}
+  ja: >
+    %{text} %{date} %{time}
+  zh: >
+    %{text} %{date} %{time}
+  ru: >
+    %{text} (%{date} в %{time})
+  uk: >
+    %{text} (%{date} у %{time})
+reminder.summary-item.room-delegated:
+  en: >
+    %{text} on %{date} at %{time}
+  de: >
+    %{text} am %{date} um %{time}
+  fr: >
+    %{text} le %{date} à %{time}
+  it: >
+    %{text} il %{date} alle %{time}
+  es: >
+    %{text} el %{date} a las %{time}
+  sv: >
+    %{text} den %{date} kl. %{time}
+  pl: >
+    %{text} w dniu %{date} o godzinie %{time}
+  cs: >
+    %{text} dne %{date} v %{time}
+  fi: >
+    %{text} päivänä %{date} kello %{time}
+  ja: >
+    %{text} %{date} %{time}
+  zh: >
+    %{text} %{date} %{time}
+  ru: >
+    %{text} (%{date} в %{time})
+  uk: >
+    %{text} (%{date} у %{time})
 
+reminder.recurring.summary-item.personal:
+  en: >
+    %{text} on %{date} at %{time}; %{cron_desc}
+  de: >
+    %{text} am %{date} um %{time}; %{cron_pattern}
+  fr: >
+    %{text} le %{date} à %{time}; %{cron_pattern}
+  it: >
+    %{text} il %{date} alle %{time}; %{cron_pattern}
+  es: >
+    %{text} el %{date} a las %{time}; %{cron_pattern}
+  sv: >
+    %{text} den %{date} kl. %{time}; %{cron_pattern}
+  pl: >
+    %{text} w dniu %{date} o godzinie %{time}; %{cron_pattern}
+  cs: >
+    %{text} dne %{date} v %{time}; %{cron_pattern}
+  fi: >
+    %{text} päivänä %{date} kello %{time}; %{cron_pattern}
+  ja: >
+    %{text} %{date} %{time}; %{cron_pattern}
+  zh: >
+    %{text} %{date} %{time}; %{cron_pattern}
+  ru: >
+    %{text} %{date} в %{time}; %{cron_pattern}
+  uk: >
+    %{text} %{date} у %{time}; %{cron_pattern}
+reminder.recurring.summary-item.user-delegated:
+  en: >
+    %{text} on %{date} at %{time}; %{cron_desc}
+  de: >
+    %{text} am %{date} um %{time}; %{cron_pattern}
+  fr: >
+    %{text} le %{date} à %{time}; %{cron_pattern}
+  it: >
+    %{text} il %{date} alle %{time}; %{cron_pattern}
+  es: >
+    %{text} el %{date} a las %{time}; %{cron_pattern}
+  sv: >
+    %{text} den %{date} kl. %{time}; %{cron_pattern}
+  pl: >
+    %{text} w dniu %{date} o godzinie %{time}; %{cron_pattern}
+  cs: >
+    %{text} dne %{date} v %{time}; %{cron_pattern}
+  fi: >
+    %{text} päivänä %{date} kello %{time}; %{cron_pattern}
+  ja: >
+    %{text} %{date} %{time}; %{cron_pattern}
+  zh: >
+    %{text} %{date} %{time}; %{cron_pattern}
+  ru: >
+    %{text} %{date} в %{time}; %{cron_pattern}
+  uk: >
+    %{text} %{date} у %{time}; %{cron_pattern}
+reminder.recurring.summary-item.room-delegated:
+  en: >
+    %{text} on %{date} at %{time}; %{cron_desc}
+  de: >
+    %{text} am %{date} um %{time}; %{cron_pattern}
+  fr: >
+    %{text} le %{date} à %{time}; %{cron_pattern}
+  it: >
+    %{text} il %{date} alle %{time}; %{cron_pattern}
+  es: >
+    %{text} el %{date} a las %{time}; %{cron_pattern}
+  sv: >
+    %{text} den %{date} kl. %{time}; %{cron_pattern}
+  pl: >
+    %{text} w dniu %{date} o godzinie %{time}; %{cron_pattern}
+  cs: >
+    %{text} dne %{date} v %{time}; %{cron_pattern}
+  fi: >
+    %{text} päivänä %{date} kello %{time}; %{cron_pattern}
+  ja: >
+    %{text} %{date} %{time}; %{cron_pattern}
+  zh: >
+    %{text} %{date} %{time}; %{cron_pattern}
+  ru: >
+    %{text} %{date} в %{time}; %{cron_pattern}
+  uk: >
+    %{text} %{date} у %{time}; %{cron_pattern}
+
+status.updated.1:
+  en: The reminder is marked as sent.
+  de: Die Erinnerung ist als versendet markiert.
+  fr: Le rappel est marqué comme envoyé.
+  it: Il promemoria è contrassegnato come inviato.
+  es: El recordatorio está marcado como enviado.
+  sv: Påminnelsen är markerad som skickad.
+  pl: Przypomnienie zostało oznaczone jako wysłane.
+  cs: Připomínka je označena jako odeslaná.
+  fi: Muistutus on merkitty lähetetyksi.
+  ja: リマインダーは送信済みとしてマークされています。
+  zh: 提醒已被标记为已发送。
+  ru: Напоминание отмечено отправленным.
+  uk: Нагадування позначено як надіслане.
 status.updated.recurring.1:
   en: The reminder is marked as sent. It will no longer repeat.
+  de: Die Erinnerung ist als gesendet markiert. Sie wird sich nicht mehr wiederholen.
+  fr: Le rappel est marqué comme envoyé. Il ne se répétera plus.
+  it: Il promemoria è contrassegnato come inviato. Non si ripeterà più.
+  es: El recordatorio está marcado como enviado. Ya no se repetirá.
+  sv: Påminnelsen är markerad som skickad. Den kommer inte längre att upprepas.
+  pl: Przypomnienie zostało oznaczone jako wysłane. Nie będzie się już powtarzać.
+  cs: Připomínka je označena jako odeslaná. Již se nebude opakovat.
+  fi: Muistutus on merkitty lähetetyksi. Se ei enää toistu.
+  ja: リマインダーは「送信済み」としてマークされました。今後、繰り返されることはありません。
+  zh: 该提醒已被标记为“已发送”。它将不再重复。
   ru: Напоминание отмечено отправленным. Оно больше не будет повторяться.
-status.not-updated.1:
+  uk: Нагадування позначено як надіслане. Воно більше не повторюватиметься.
+
+status.same-status-already.1:
   en: The reminder is already marked as sent. To schedule it again, please create a new one.
+  de: Die Erinnerung ist bereits als versendet markiert. Um sie erneut einzuplanen, erstellen Sie bitte eine neue.
+  fr: Le rappel est déjà marqué comme envoyé. Pour le programmer à nouveau, veuillez en créer un nouveau.
+  it: Il promemoria risulta già contrassegnato come inviato. Per programmarlo nuovamente, creane uno nuovo.
+  es: El recordatorio ya figura como enviado. Para programarlo de nuevo, por favor crea uno nuevo.
+  sv: Påminnelsen är redan markerad som skickad. För att schemalägga den på nytt, vänligen skapa en ny.
+  pl: Przypomnienie jest już oznaczone jako wysłane. Aby zaplanować je ponownie, należy utworzyć nowe.
+  cs: Připomínka je již označena jako odeslaná. Chcete-li ji naplánovat znovu, vytvořte prosím novou.
+  fi: Muistutus on jo merkitty lähetetyksi. Jos haluat ajastaa sen uudelleen, luo uusi muistutus.
+  ja: このリマインダーはすでに「送信済み」となっています。再度スケジュールを設定するには、新しく作成してください。
+  zh: 该提醒已被标记为“已发送”。如需再次安排，请新建一个提醒。
   ru: Напоминание уже отмечено отправленным. Чтобы запланировать его еще раз, создайте новое.
+  uk: Нагадування вже позначено як надіслане. Щоб запланувати його знову, будь ласка, створіть нове.
 
 error.month:
   en: Unable to determine the reminder month.
@@ -988,29 +1219,112 @@ error.delegation-denied:
 
 error.scheduler:
   en: An error occurred while queuing a reminder for delivery. Please report this to the homeserver administrator.
+  de: Beim Einreihen einer Erinnerung für die Zustellung ist ein Fehler aufgetreten. Bitte melden Sie dies dem Administrator des Homeservers.
+  fr: Une erreur est survenue lors de la mise en file d’attente d’un rappel en vue de sa distribution. Veuillez le signaler à l’administrateur du serveur domestique.
+  it: Si è verificato un errore durante l'inserimento di un promemoria nella coda di invio. Si prega di segnalare il problema all'amministratore dell'homeserver.
+  es: Se ha producido un error al añadir un recordatorio a la cola de entrega. Por favor, informa de ello al administrador del servidor local.
+  sv: Ett fel uppstod vid köläggning av en påminnelse för leverans. Vänligen rapportera detta till administratören för hemservern.
+  pl: Wystąpił błąd podczas dodawania przypomnienia do kolejki do doręczenia. Prosimy zgłosić ten fakt administratorowi serwera domowego.
+  cs: Při zařazování připomínky k doručení došlo k chybě. Nahlaste to prosím správci domovského serveru.
+  fi: Muistutuksen toimitusjonoon lisäämisessä tapahtui virhe. Ilmoita tästä kotipalvelimen ylläpitäjälle.
+  ja: リマインダーの配信をキューに追加する際にエラーが発生しました。ホームサーバーの管理者に報告してください。
+  zh: 在将提醒加入发送队列时发生错误。请向家庭服务器管理员报告此问题。
   ru: Ошибка постановки напоминания в очередь на отправку. Сообщите о ней администратору сервера.
+  uk: Виникла помилка під час додавання нагадування в чергу на доставку. Будь ласка, повідомте про це адміністратора домашнього сервера.
 
 error.invalid-schedule:
   en: Invalid schedule settings for this reminder.
+  de: Ungültige Zeitplaneinstellungen für diese Erinnerung.
+  fr: Paramètres de planification non valides pour ce rappel.
+  it: Impostazioni di pianificazione non valide per questo promemoria.
+  es: Configuración de programación no válida para este recordatorio.
+  sv: Ogiltiga schemaläggningsinställningar för denna påminnelse.
+  pl: Nieprawidłowe ustawienia harmonogramu dla tego przypomnienia.
+  cs: Neplatné nastavení plánování pro toto připomenutí.
+  fi: Tämän muistutuksen aikatauluasetukset eivät ole kelvollisia.
+  ja: このリマインダーのスケジュール設定が無効です。
+  zh: 此提醒的日程设置无效。
   ru: Неверные данные повторения напоминания.
+  uk: Неприпустимі налаштування розкладу для цього нагадування.
 
 error.invalid-cron-expression:
   en: Invalid Cron expression. Use a Vixie Cron-style expression, excluding seconds.
+  de: Ungültiger Cron-Ausdruck. Verwenden Sie einen Ausdruck im Vixie-Cron-Stil, ohne Sekundenangabe.
+  fr: Expression Cron non valide. Utilisez une expression de type Vixie Cron, sans inclure les secondes.
+  it: Espressione Cron non valida. Utilizzare un'espressione in stile Vixie Cron, escludendo i secondi.
+  es: Expresión Cron no válida. Utilice una expresión al estilo Vixie Cron, sin incluir los segundos.
+  sv: Ogiltigt Cron-uttryck. Använd ett uttryck av Vixie Cron-typ, exklusive sekunder.
+  pl: Nieprawidłowe wyrażenie Cron. Należy użyć wyrażenia w stylu Vixie Cron, z wyłączeniem sekund.
+  cs: Neplatný výraz Cron. Použijte výraz ve stylu Vixie Cron, bez uvedení sekund.
+  fi: Virheellinen Cron-lauseke. Käytä Vixie Cron -tyylistä lauseketta ilman sekunteja.
+  ja: 無効なCron式です。秒を含まない、Vixie Cron形式の式を使用してください。
+  zh: Cron 表达式无效。请使用 Vixie Cron 风格的表达式（不包含秒字段）。
+  ru: Неверный формат выражения Cron - используйте формат Vixie Cron без включения секунд.
+  uk: Неприпустимий вираз Cron. Використовуйте вираз у стилі Vixie Cron, без урахування секунд.
 
 error.invalid-cron-time:
   en: Could not find the next occurrence time for the Cron expression.
+  de: Der nächste Ausführungszeitpunkt für den Cron-Ausdruck konnte nicht ermittelt werden.
+  fr: Impossible de déterminer la prochaine échéance pour l'expression Cron.
+  it: Impossibile determinare l'orario della prossima occorrenza per l'espressione Cron.
+  es: No se pudo encontrar la hora de la próxima ocurrencia para la expresión Cron.
+  sv: Det gick inte att hitta nästa tidpunkt för Cron-uttrycket.
+  pl: Nie udało się ustalić czasu kolejnego wystąpienia dla wyrażenia Cron.
+  cs: Nepodařilo se najít čas příštího výskytu pro výraz Cron.
+  fi: Cron-lausekkeelle ei löytynyt seuraavaa suoritusajankohtaa.
+  ja: Cron式に対応する次回の実行時刻が見つかりませんでした。
+  zh: 无法找到该 Cron 表达式的下一次触发时间。
   ru: Не удалось найти ближайшее время выполнения Cron-выражения.
+  uk: Не вдалося знайти час наступного спрацювання для виразу Cron.
 
 error.unable-update-recurring-time:
   en: Unfortunately, it was not possible to set a new time for reminder \#%{id} %{title}. It will be marked as missed and will not recur.
+  de: Leider konnte für die Erinnerung Nr. %{id} „%{title}“ keine neue Zeit festgelegt werden. Sie wird als verpasst markiert und wird nicht erneut auftreten.
+  fr: Malheureusement, il n’a pas été possible de définir un nouveau moment pour le rappel n° %{id} « %{title} ». Il sera marqué comme manqué et ne se reproduira plus.
+  it: Purtroppo non è stato possibile impostare un nuovo orario per il promemoria n. %{id} %{title}. Verrà contrassegnato come mancato e non si ripeterà.
+  es: Lamentablemente, no fue posible establecer una nueva hora para el recordatorio n.º %{id} %{title}. Se marcará como omitido y no volverá a producirse.
+  sv: Det gick tyvärr inte att ange en ny tid för påminnelse \#%{id} %{title}. Den kommer att markeras som missad och kommer inte att upprepas.
+  pl: Niestety, nie udało się ustawić nowego terminu dla przypomnienia nr %{id} „%{title}”. Zostanie ono oznaczone jako pominięte i nie będzie się powtarzać.
+  cs: Bohužel se nepodařilo nastavit nový čas pro připomenutí č. %{id} „%{title}“. Bude označeno jako zmeškané a nebude se opakovat.
+  fi: Muistutukselle nro %{id} ”%{title}” ei valitettavasti voinut asettaa uutta ajankohtaa. Se merkitään väliin jääneeksi, eikä se toistu enää.
+  ja: >
+    残念ながら、リマインダー「%{title}」（ID: %{id}）の新しい時刻を設定できませんでした。このリマインダーは「期限切れ」として扱われ、以降は繰り返されません。
+  zh: >
+    很遗憾，无法为提醒 #%{id}“%{title}”设置新的时间。该提醒将被标记为“已错过”，且不会再次触发。 
   ru: К сожалению, для напоминания \#%{id} %{title} не удалось установить новое время. Оно будет отмечено пропущенным и не будет повторяться. 
+  uk: На жаль, не вдалося встановити новий час для нагадування \#%{id} %{title}. Воно буде позначене як пропущене й більше не повторюватиметься.
 
 error.outdated:
-  en: The reminder has already been sent or cancelled.
+  en: The reminder has already been marked as sent or cancelled.
 
 error.unable-set-relation:
   en: It was not possible to link the message and the reminder. The reminder has been marked as missed and cancelled.
+  de: Es war nicht möglich, die Nachricht und die Erinnerung miteinander zu verknüpfen. Die Erinnerung wurde als verpasst markiert und storniert.
+  fr: Il n’a pas été possible d’associer le message au rappel. Le rappel a été marqué comme manqué et annulé.
+  it: Non è stato possibile collegare il messaggio e il promemoria. Il promemoria è stato contrassegnato come mancato e annullato.
+  es: No fue posible vincular el mensaje y el recordatorio. El recordatorio se ha marcado como omitido y se ha cancelado.
+  sv: Det gick inte att koppla ihop meddelandet och påminnelsen. Påminnelsen har markerats som missad och avbrutits.
+  pl: Nie udało się powiązać wiadomości z przypomnieniem. Przypomnienie zostało oznaczone jako pominięte i anulowane.
+  cs: Zprávu a připomínku nebylo možné propojit. Připomínka byla označena jako zmeškaná a zrušena.
+  fi: Viestiä ja muistutusta ei ollut mahdollista yhdistää. Muistutus on merkitty väliin jääneeksi ja peruutettu.
+  ja: メッセージとリマインダーを関連付けることができませんでした。当該リマインダーは「見逃し」としてマークされ、キャンセルされました。
+  zh: 无法将该消息与提醒关联起来。该提醒已被标记为“已错过”并已取消。
   ru: Не удалось установить связь между сообщением и напоминанием. Напоминание отмечено пропущенным и отменено.
+  uk: Не вдалося пов’язати повідомлення та нагадування. Нагадування позначено як пропущене й скасовано.
+error.reminder-buttons-not-added:
+  en: Failed to add reminder control buttons. If this is a recurring reminder, it has been marked as missed and cancelled.
+  de: Die Steuerelemente für die Erinnerung konnten nicht hinzugefügt werden. Falls es sich um eine wiederkehrende Erinnerung handelt, wurde sie als verpasst markiert und abgebrochen.
+  fr: Échec de l’ajout des boutons de contrôle du rappel. S’il s’agit d’un rappel récurrent, celui-ci a été marqué comme manqué et annulé.
+  it: Impossibile aggiungere i pulsanti di controllo del promemoria. Se si tratta di un promemoria ricorrente, è stato contrassegnato come mancato e annullato.
+  es: No se pudieron añadir los botones de control del recordatorio. Si se trata de un recordatorio recurrente, se ha marcado como no realizado y se ha cancelado.
+  sv: Det gick inte att lägga till kontrollknappar för påminnelsen. Om detta är en återkommande påminnelse har den markerats som missad och avbrutits.
+  pl: Nie udało się dodać przycisków sterowania przypomnieniem. Jeśli jest to przypomnienie cykliczne, zostało oznaczone jako pominięte i anulowane.
+  cs: Nepodařilo se přidat ovládací tlačítka připomenutí. Pokud se jedná o opakované připomenutí, bylo označeno jako zmeškané a zrušeno.
+  fi: Muistutuksen hallintapainikkeiden lisääminen epäonnistui. Jos kyseessä on toistuva muistutus, se on merkitty väliin jääneeksi ja peruutettu.
+  ja: リマインダーの操作ボタンを追加できませんでした。これが繰り返し設定されたリマインダーである場合、見逃しとしてマークされ、キャンセルされました。
+  zh: 未能添加提醒控制按钮。如果这是一个重复提醒，它已被标记为“已错过”并已取消。
+  ru: Не удалось добавить кнопки управлением напоминания. Если это повторяющееся напоминание, оно отмечено прпоущенным и отменено.
+  uk: Не вдалося додати кнопки керування нагадуванням. Якщо це повторюване нагадування, його було позначено як пропущене та скасовано.
 
 error.db:
   en: Database error, sorry. Contact the administrator to view a more detailed error in the bot's log.
@@ -1030,7 +1344,10 @@ error.db:
 error.matrix:
   en: Internal Matrix SDK error, sorry.
 
-error.send-message:
+error.get-room:
+  en: Failed to get a room.
+
+error.send-reminder-message:
   en: An error occurred while sending message.
   de: Beim Senden der Nachricht ist ein Fehler aufgetreten.
   fr: Une erreur s’est produite lors de l’envoi du message.
@@ -1089,7 +1406,18 @@ list.error.no-state:
   uk: Інформація про цей список нагадувань не знайдена. Виведіть новий і переконайтеся, що не надіслали повідомлення зі списком в іншу кімнату - там він не діятиме.
 list.error.display-buttons:
   en: An error occurred while displaying the navigation buttons. Please specify the page using the reminder list command.
+  de: Beim Anzeigen der Navigationsschaltflächen ist ein Fehler aufgetreten. Bitte geben Sie die Seite mithilfe des Befehls für die Erinnerungsliste an.
+  fr: Une erreur s’est produite lors de l’affichage des boutons de navigation. Veuillez indiquer la page à l’aide de la commande de liste de rappel.
+  it: Si è verificato un errore durante la visualizzazione dei pulsanti di navigazione. Si prega di specificare la pagina utilizzando il comando dell'elenco di promemoria.
+  es: Se produjo un error al mostrar los botones de navegación. Por favor, especifique la página mediante el comando de la lista de recordatorios.
+  sv: Ett fel uppstod vid visning av navigeringsknapparna. Ange sidan med hjälp av kommandot för påminnelselistan.
+  pl: Wystąpił błąd podczas wyświetlania przycisków nawigacyjnych. Proszę wskazać stronę za pomocą polecenia listy przypomnień.
+  cs: Při zobrazování navigačních tlačítek došlo k chybě. Určete prosím stránku pomocí příkazu seznamu připomenutí.
+  fi: Navigointipainikkeiden näyttämisessä tapahtui virhe. Määritä sivu käyttämällä muistutusluettelokomentoa.
+  ja: ナビゲーションボタンの表示中にエラーが発生しました。リマインダーリストコマンドを使用して、ページを指定してください。
+  zh: 显示导航按钮时出错。请使用“提醒列表”命令指定页面。
   ru: Возникла ошибка при отображении кнопок перелистывания. Указывайте страницу через команду списка напоминаний.
+  uk: Під час відображення кнопок навігації сталася помилка. Будь ласка, вкажіть сторінку за допомогою команди списку нагадувань.
 list.error.redact-old-buttons:
   en: An error occurred while deleting the old buttons for navigating through lists of reminders.
 list.error.redact-prev-buttons:
@@ -1484,7 +1812,7 @@ list.by-date.section:
   en: |
     **%{date}**: 
     %{items}
-list.by-date.item:
+reminder.date-list-item.personal:
   en: >
     %{text} at %{time}
   de: >
@@ -1511,7 +1839,7 @@ list.by-date.item:
     %{text} (в %{time})
   uk: >
     %{text} (у %{time})
-list.by-date.item-user-delegated:
+reminder.date-list-item.user-delegated:
   en: >
     👤 To %{to}: %{text} at %{time} (from %{from})
   de: >
@@ -1538,7 +1866,7 @@ list.by-date.item-user-delegated:
     👤 Для %{to}: %{text} в %{time} (от %{from})
   uk: >
     👤 Для %{to}: %{text} у %{time} (від %{from})
-list.by-date.item-room-delegated:
+reminder.date-list-item.room-delegated:
   en: >
     %{text} at %{time} (from %{from})
   de: >
@@ -1565,6 +1893,88 @@ list.by-date.item-room-delegated:
     %{text} в %{time} (от %{from})
   uk: >
     %{text} у %{time} (від %{from})
+
+reminder.recurring.date-list-item.personal:
+  en: >
+    🔁`%{cron_pattern}`: %{text} at %{time} (%{cron_desc})
+  de: >
+    🔁`%{cron_pattern}`: %{text} um %{time}
+  fr: >
+    🔁`%{cron_pattern}`: %{text} à %{time}
+  it: >
+    🔁`%{cron_pattern}`: %{text} alle %{time}
+  es: >
+    🔁`%{cron_pattern}`: %{text} a las %{time}
+  sv: >
+    🔁`%{cron_pattern}`: %{text} kl. %{time}
+  pl: >
+    🔁`%{cron_pattern}`: %{text} o godzinie %{time}
+  cs: >
+    🔁`%{cron_pattern}`: %{text} v %{time}
+  fi: >
+    🔁`%{cron_pattern}: %{text} kello %{time}
+  ja: >
+    🔁`%{cron_pattern}`: %{text} (%{time})
+  zh: >
+    🔁`%{cron_pattern}`: %{text} (%{time})
+  ru: >
+    🔁`%{cron_pattern}`: %{text} (в %{time})
+  uk: >
+    🔁`%{cron_pattern}`: %{text} (у %{time})
+reminder.recurring.date-list-item.user-delegated:
+  en: >
+    🔁`%{cron_pattern}` 👤 to %{to}: %{text} at %{time} (from %{from}; %{cron_desc})
+  de: >
+    🔁`%{cron_pattern}` 👤 für %{to}: %{text} um %{time} (von %{from})
+  fr: >
+    🔁`%{cron_pattern}` 👤 pour %{to}: %{text} à %{time} (de %{from})
+  it: >
+    🔁`%{cron_pattern}` 👤 per %{to}: %{text} alle %{time} (da %{from})
+  es: >
+    🔁`%{cron_pattern}` 👤 para %{to}: %{text} a las %{time} (de %{from})
+  sv: >
+    🔁`%{cron_pattern}` 👤 till %{to}: %{text} kl. %{time} (från %{from})
+  pl: >
+    🔁`%{cron_pattern}` 👤 dla %{to}: %{text} o godzinie %{time} (od %{from})
+  cs: >
+    🔁`%{cron_pattern}` 👤 pro %{to}: %{text} v %{time} (od %{from})
+  fi: >
+    🔁`%{cron_pattern}` 👤 vastaanottajalle %{to}: %{text} kello %{time} (lähettäjältä %{from})
+  ja: >
+    🔁`%{cron_pattern}` 👤 のために%{to}: %{text} (%{time}) から %{from}
+  zh: >
+    🔁`%{cron_pattern}` 👤 为了%{to}: %{text} (%{time}) 从%{from}
+  ru: >
+    🔁`%{cron_pattern}` 👤 для %{to}: %{text} в %{time} (от %{from})
+  uk: >
+    🔁`%{cron_pattern}` 👤 для %{to}: %{text} у %{time} (від %{from})
+reminder.recurring.date-list-item.room-delegated:
+  en: >
+    🔁`%{cron_pattern}`: %{text} at %{time} (from %{from}; %{cron_desc})
+  de: >
+    🔁`%{cron_pattern}`: %{text} um %{time} (von %{from})
+  fr: >
+    🔁`%{cron_pattern}`: %{text} à %{time} (de %{from})
+  it: >
+    🔁`%{cron_pattern}`: %{text} alle %{time} (da %{from})
+  es: >
+    🔁`%{cron_pattern}`: %{text} a las %{time} (de %{from})
+  sv: >
+    🔁`%{cron_pattern}`: %{text} kl. %{time} (från %{from})
+  pl: >
+    🔁`%{cron_pattern}`: %{text} o godzinie %{time} (od %{from})
+  cs: >
+    🔁`%{cron_pattern}`: %{text} v %{time} (od %{from})
+  fi: >
+    🔁`%{cron_pattern}`: %{text} kello %{time} (lähettäjältä %{from})
+  ja: >
+    🔁`%{cron_pattern}`: %{text} (%{time}) から%{from}
+  zh: >
+    🔁`%{cron_pattern}`: %{text} (%{time}) 从%{from}
+  ru: >
+    🔁`%{cron_pattern}`: %{text} в %{time} (от %{from})
+  uk: >
+    🔁`%{cron_pattern}`: %{text} у %{time} (від %{from})
 
 tz.current:
   en: >
