@@ -18,6 +18,7 @@ use std::{
 use rust_i18n::t;
 use serde::{Deserialize, Serialize};
 use anyhow::Result;
+use strum_macros::{EnumString, Display};
 use thiserror::Error;
 use croner::Cron;
 use tokio_cron_scheduler::{Job, JobScheduler};
@@ -323,7 +324,7 @@ pub async fn schedule_reminder(
         let room_settings = ctx.settings_service.load_room(&reminder.data.room_id, Some(&room)).await;
 
         // Message depending on whether the reminder has been delegated.
-        let msg = format_reminder_text(&reminder.data, &room_settings.room_lang);
+        let msg = format_reminder_text(&reminder.data, &room_settings.room_lang, MessageType::Notification);
 
         // If the message was sent successfully, update the status!
         match room.send(RoomMessageEventContent::text_markdown(msg)).await {
@@ -337,8 +338,19 @@ pub async fn schedule_reminder(
     Ok(())
 }
 
-/// Return recurring reminder notification message based on delegation type.
-pub fn format_reminder_text(reminder_data: &ReminderData, locale: &str) -> String {
+/// Type of reminder's renderation.
+#[derive(Clone, Debug, EnumString, Serialize, Display)]
+#[strum(serialize_all = "kebab-case")]
+pub enum MessageType {
+    Notification,
+    DateListItem, // a temporary option, until other search groupings emerge
+    SummaryItem
+}
+
+/// Return reminder notification message based on delegation type.
+pub fn format_reminder_text(reminder_data: &ReminderData, locale: &str, msg_type: MessageType) -> String {
+    let msg_type = msg_type.to_string();
+
     let msg = match reminder_data.schedule {
         ScheduleType::Once => {
             let time = reminder_data.civil_dt.strftime("%H:%M").to_string();
@@ -346,7 +358,7 @@ pub fn format_reminder_text(reminder_data: &ReminderData, locale: &str) -> Strin
             match reminder_data.delegation {
                 DelegationType::Personal => {
                     t!(
-                        "reminder.new",
+                        format!("reminder.{}.personal", msg_type),
                         locale = locale,
                         text = reminder_data.text,
                         time = time
@@ -354,7 +366,7 @@ pub fn format_reminder_text(reminder_data: &ReminderData, locale: &str) -> Strin
                 },
                 DelegationType::User(ref user_id) => {
                     t!(
-                        "reminder.new-to-from",
+                        format!("reminder.{}.user-delegated", msg_type),
                         locale = locale,
                         to = &user_id.to_string(),
                         from = reminder_data.created_by,
@@ -364,7 +376,7 @@ pub fn format_reminder_text(reminder_data: &ReminderData, locale: &str) -> Strin
                 },
                 DelegationType::Room => {
                     t!(
-                        "reminder.new-from",
+                        format!("reminder.{}.room-delegated", msg_type),
                         locale = locale,
                         from = reminder_data.created_by,
                         text = reminder_data.text,
@@ -374,35 +386,40 @@ pub fn format_reminder_text(reminder_data: &ReminderData, locale: &str) -> Strin
             }
         },
         ScheduleType::Recurring(ref cron) => {
+            // Note: Croner provides the description only in English; for other languages, 
+            // we replace it with the Cron expression itself in the i18n file.
+            let cron_pattern = cron.pattern.as_str();
+            let cron_desc = cron.pattern.describe();
+
             match reminder_data.delegation {
                 DelegationType::Personal => {
                     t!(
-                        "reminder.recurring.new",
+                        format!("reminder.recurring.{}.personal", msg_type),
                         locale = locale,
                         text = reminder_data.text,
-                        cron = cron.pattern.as_str(),
-                        cron_desc = cron.pattern.describe()
+                        cron_pattern = cron_pattern,
+                        cron_desc = cron_desc
                     )
                 },
                 DelegationType::User(ref user_id) => {
                     t!(
-                        "reminder.recurring.new-to-from",
+                        format!("reminder.recurring.{}.user-delegated", msg_type),
                         locale = locale,
                         to = &user_id.to_string(),
                         from = reminder_data.created_by,
                         text = reminder_data.text,
-                        cron = cron.pattern.as_str(),
-                        cron_desc = cron.pattern.describe()
+                        cron_pattern = cron_pattern,
+                        cron_desc = cron_desc
                     )
                 },
                 DelegationType::Room => {
                     t!(
-                        "reminder.recurring.new-from",
+                        format!("reminder.recurring.{}.room-delegated", msg_type),
                         locale = locale,
                         from = reminder_data.created_by,
                         text = reminder_data.text,
-                        cron = cron.pattern.as_str(),
-                        cron_desc = cron.pattern.describe()
+                        cron_pattern = cron_pattern,
+                        cron_desc = cron_desc
                     )
                 }
             }
@@ -411,6 +428,88 @@ pub fn format_reminder_text(reminder_data: &ReminderData, locale: &str) -> Strin
 
     return msg.to_string()
 }
+
+/*
+/// Return reminder item for the list based on delegation type.
+pub fn format_reminder_text_list(reminder_data: &ReminderData, locale: &str) -> String {
+    let msg = match reminder_data.schedule {
+        ScheduleType::Once => {
+            let time = reminder_data.civil_dt.strftime("%H:%M").to_string();
+
+            match reminder_data.delegation {
+                DelegationType::Personal => {
+                    t!(
+                        "list.by-date.item",
+                        locale = locale,
+                        text = reminder_data.text,
+                        time = time
+                    )
+                },
+                DelegationType::User(ref user_id) => {
+                    t!(
+                        "list.by-date.item-user-delegated",
+                        locale = locale,
+                        to = &user_id.to_string(),
+                        from = reminder_data.created_by,
+                        text = reminder_data.text,
+                        time = time
+                    )
+                },
+                DelegationType::Room => {
+                    t!(
+                        "list.by-date.item-room-delegated",
+                        locale = locale,
+                        from = reminder_data.created_by,
+                        text = reminder_data.text,
+                        time = time
+                    )
+                }
+            }
+        },
+        ScheduleType::Recurring(ref cron) => {
+            // Note: Croner provides the description only in English; for other languages, 
+            // we replace it with the Cron expression itself in the i18n file.
+            let cron_pattern = cron.pattern.as_str();
+            let cron_desc = cron.pattern.describe();
+
+            match reminder_data.delegation {
+                DelegationType::Personal => {
+                    t!(
+                        "list.by-date.item.recurring",
+                        locale = locale,
+                        text = reminder_data.text,
+                        cron_pattern = cron_pattern,
+                        cron_desc = cron_desc
+                    )
+                },
+                DelegationType::User(ref user_id) => {
+                    t!(
+                        "list.by-date.item-user-delegated.recurring",
+                        locale = locale,
+                        to = &user_id.to_string(),
+                        from = reminder_data.created_by,
+                        text = reminder_data.text,
+                        cron_pattern = cron_pattern,
+                        cron_desc = cron_desc
+                    )
+                },
+                DelegationType::Room => {
+                    t!(
+                        "list.by-date.item-room-delegated.recurring",
+                        locale = locale,
+                        from = reminder_data.created_by,
+                        text = reminder_data.text,
+                        cron_pattern = cron_pattern,
+                        cron_desc = cron_desc
+                    )
+                }
+            }
+        }
+    };
+
+    return msg.to_string()
+}
+*/
 
 /// Returns the recipient of the reminder; however, if the reminder has been delegated to a room, 
 /// it returns the user who created the reminder (returning the bot would be no better).
@@ -496,13 +595,16 @@ async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder
     // Message depending on whether the reminder has been delegated.
     let msg = format_reminder_text(
         &reminder.data, 
-        &cmd_ctx.settings.room.room_lang
+        &cmd_ctx.settings.room.room_lang,
+        MessageType::Notification
     );
 
     // If the message was sent successfully, update the target time!
     let message_id = match cmd_ctx.msng.text_md_with_event_id(&msg).await {
         Ok(id) => {
-            // Update reminder's target time
+            // Update reminder's target time.
+            // We do not use ReminderError::UpdateRecurringTime behavior here
+            // because as long as Cron-scheduler is working, let it keep working
             if let Err(e) = update_recurring_time(ctx.clone(), reminder.id.clone(), &cron, cmd_ctx.settings.room.room_tz.clone()).await {
                 tracing::error!(
                     error = %e,
@@ -579,10 +681,8 @@ pub async fn set_relation_and_buttons(cmd_ctx: &CommandContext, reminder: &Remin
 }
 
 /// Set next target time based on the cron pattern.
-async fn update_recurring_time(ctx: Arc<super::BotContext>, id: i64, cron: &Cron, tz: TimeZone) -> anyhow::Result<()> {    
-    let (utc_dt, civil_dt) = super::parsers::build_cron_datetime(cron, tz.clone()).map_err(|e|
-        anyhow::anyhow!("Failed to get the next target time for recurring reminder: {:?}", e)
-    )?;
+async fn update_recurring_time(ctx: Arc<super::BotContext>, id: i64, cron: &Cron, tz: TimeZone) -> Result<(), ReminderError> {    
+    let (utc_dt, civil_dt) = super::parsers::build_cron_datetime(cron, tz.clone())?;
     ctx.db_ctx.reminders.update_reminder_time(id, utc_dt, civil_dt).await?;
 
     Ok(())
@@ -671,16 +771,24 @@ async fn summary_missed(
             let summary = sorted
                 .iter()
                 .map(|r| {
+                    let item = format_reminder_text(
+                        &r.data,
+                        room_settings.room_lang.as_ref(), 
+                        MessageType::SummaryItem
+                    );
+                    item
+                    /*
                     let date = r.data.civil_dt.strftime("%d.%m.%Y").to_string();
                     let time = r.data.civil_dt.strftime("%H:%M").to_string();
                     let sum = t!(
-                        "reminder.list", 
+                        "reminder.summary-item", 
                         locale = room_settings.room_lang.as_ref(), 
                         text = r.data.text, 
                         date = date, 
                         time = time
                     );
                     sum
+                    */
                 })
                 .collect::<String>();
 
@@ -728,6 +836,14 @@ async fn summary_missed_recurring(
             let summary = sorted
                 .iter()
                 .map_while(|r| {
+                    let item = format_reminder_text(
+                        &r.data,
+                        room_settings.room_lang.as_ref(), 
+                        MessageType::SummaryItem
+                    );
+                    Some(item)
+
+                    /*
                     let date = r.data.civil_dt.strftime("%d.%m.%Y").to_string();
                     let time = r.data.civil_dt.strftime("%H:%M").to_string();
 
@@ -751,7 +867,7 @@ async fn summary_missed_recurring(
                     */
 
                     let sum = t!(
-                        "reminder.list-recurring", 
+                        "reminder.summary-item.recurring", 
                         locale = room_settings.room_lang.as_ref(), 
                         text = r.data.text, 
                         date = date, 
@@ -762,6 +878,7 @@ async fn summary_missed_recurring(
                         // next = next.strftime("%d.%m.%Y %H:%M").to_string()
                     );
                     Some(sum)
+                    */
                 })
                 .collect::<String>();
 
@@ -792,6 +909,7 @@ async fn summary_missed_recurring(
                 let ScheduleType::Recurring(ref cron) = reminder.data.schedule else { continue };
                 
                 // Mark as missed, send an error and go to the next reminder if time was not updated.
+                // Err(e) = ReminderError::NoCronTime or ::TimeInPast or ::Db
                 if let Err(e) = update_recurring_time(
                     ctx_clone.clone(),
                     reminder.id.clone(),

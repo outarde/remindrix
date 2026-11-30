@@ -207,7 +207,7 @@ pub fn from_raw_reminders(ctx: Arc<super::BotContext>, raw_reminders: Vec<RawRem
                 );
                 ScheduleType::Once
             }
-        };;
+        };
 
         // Prepare ReminderData.
         let reminder_data = ReminderData {
@@ -281,7 +281,7 @@ fn get_list_section_for_date(reminders: Vec<Reminder>, date: &Date, locale: &str
     let items = reminders
         .iter()
         .map(|r| {
-            super::reminder::format_reminder_text(&r.data, locale)
+            super::reminder::format_reminder_text(&r.data, locale, super::reminder::MessageType::DateListItem)
             /*
             match r.data.delegation {
                 DelegationType::Personal => {
