@@ -134,7 +134,7 @@ pub async fn get_raw_list(
 }
 
 /// RawReminder to Reminder
-pub fn from_raw_reminders(ctx: Arc<super::BotContext>, raw_reminders: Vec<RawReminder>) -> Result<Vec<Reminder>> {
+pub fn from_raw_reminders(ctx: Arc<super::BotContext>, raw_reminders: Vec<RawReminder>) -> Result<Vec<Reminder>, ReminderError> {
     // Make a Vec for reminders.
     let mut reminders = Vec::with_capacity(raw_reminders.len());
 
@@ -174,7 +174,9 @@ pub fn from_raw_reminders(ctx: Arc<super::BotContext>, raw_reminders: Vec<RawRem
             Err(_) => {
                 let parts: Vec<&str> = utc_time_str.split(|c| c == '-' || c == ' ' || c == ':').collect();
                 if parts.len() < 5 {
-                    return Err(anyhow::anyhow!("Error restoring reminders with the legacy date format; delete the database to fix this."));
+                    return Err(ReminderError::DbCommon(
+                        String::from("Error restoring reminders with the legacy date format; delete the database to fix this")
+                    ));
                 }
 
                 let target_time = CivilDateTime::new(
@@ -511,12 +513,10 @@ pub async fn reminder_states_cleanup(ctx: Arc<super::BotContext>) -> anyhow::Res
     }
 
     // Stats
-    if cleaned_rooms > 0 {
-        tracing::info!("{} ReminderButtons from {} room(s) have been successfully redacted",
-            raw_buttons_len,
-            cleaned_rooms
-        );
-    }
+    tracing::info!("{} ReminderButtons from {} room(s) have been successfully redacted",
+        raw_buttons_len,
+        cleaned_rooms
+    );
 
     tracing::info!("Automatic reminders states cleanup completed successfully!");
 
