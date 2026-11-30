@@ -1896,7 +1896,7 @@ reminder.date-list-item.room-delegated:
 
 reminder.recurring.date-list-item.personal:
   en: >
-    🔁`%{cron_pattern}`: %{text} at %{time} (%{cron_desc})
+    🔁`%{cron_pattern}`, %{cron_desc} %{text} at %{time}
   de: >
     🔁`%{cron_pattern}`: %{text} um %{time}
   fr: >
@@ -1950,7 +1950,7 @@ reminder.recurring.date-list-item.user-delegated:
     🔁`%{cron_pattern}` 👤 для %{to}: %{text} у %{time} (від %{from})
 reminder.recurring.date-list-item.room-delegated:
   en: >
-    🔁`%{cron_pattern}`: %{text} at %{time} (from %{from}; %{cron_desc})
+    🔁`%{cron_pattern}`, %{cron_desc} %{text} at %{time} (from %{from})
   de: >
     🔁`%{cron_pattern}`: %{text} um %{time} (von %{from})
   fr: >
