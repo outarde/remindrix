@@ -656,17 +656,16 @@ async fn handle_status_update(
     };
 
     // Send reaction or successfull message
-    if cmd_ctx.bot_config().send_reactions {
-        cmd_ctx.msng.react(message_id.to_owned(), super::messaging::MessageReaction::RaisedHand).await;
-    } else {
-        let reply = Reply {
-            event_id: message_id.to_owned(),
-            // enforce_thread: EnforceThread::Threaded(ReplyWithinThread::Yes),
-            enforce_thread: EnforceThread::Unthreaded,
-            add_mentions: AddMentions::No
-        };
-        let _ = cmd_ctx.msng.reply_with_event_id(&msg, reply).await;
-    }
+    // if cmd_ctx.bot_config().send_reactions {
+    cmd_ctx.msng.react(message_id.to_owned(), super::messaging::MessageReaction::Stopwatch).await;
+
+    let reply = Reply {
+        event_id: message_id.to_owned(),
+        // enforce_thread: EnforceThread::Threaded(ReplyWithinThread::Yes),
+        enforce_thread: EnforceThread::Unthreaded,
+        add_mentions: AddMentions::No
+    };
+    let _ = cmd_ctx.msng.reply_with_event_id(&msg, reply).await;
 
     // Strikethrough reminder's text
     /*

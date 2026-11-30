@@ -25,6 +25,7 @@ use crate::context::I18nManager;
 pub enum MessageReaction {
     #[strum(serialize = "👍")] ThumbsUp,
     #[strum(serialize = "✋")] RaisedHand,
+    #[strum(serialize = "⏱️")] Stopwatch,
     #[strum(serialize = "✅")] Check,
     #[strum(serialize = "❌")] Cross,
     #[strum(serialize = "🟢")] Done,
