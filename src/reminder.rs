@@ -558,7 +558,11 @@ async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder
             }
             */
             
-            tracing::info!("Recurring reminder #{} was sent on the CRON schedule: {:?}", reminder.id, cron.pattern.as_str());
+            tracing::info!(
+                "Recurring reminder #{} was sent on the CRON schedule and has been rescheduled: {:?}",
+                reminder.id,
+                cron.pattern.as_str()
+            );
 
             id
         }
@@ -614,6 +618,8 @@ pub async fn set_relation_and_buttons(cmd_ctx: &CommandContext, reminder: &Remin
     ).await {
         tracing::error!("{:?}", e);
     }
+
+    tracing::info!("The reminder #{} was linked to a message and buttons", reminder.id);
 
     Ok(())
 }
