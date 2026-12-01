@@ -559,7 +559,7 @@ async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder
             */
             
             tracing::info!(
-                "Recurring reminder #{} was sent on the CRON schedule and has been rescheduled: {:?}",
+                "Recurring reminder #{} was sent on the CRON schedule {} and has been rescheduled",
                 reminder.id,
                 cron.pattern.as_str()
             );
