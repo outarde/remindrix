@@ -133,7 +133,7 @@ Create a conversation with the bot or add it to a room. Send the `/remind`, `!re
 - [x] Bot’s replies via reactions
 - [x] Delegation of reminders
 - [x] Sending a list of reminders
-- [ ] Recurring reminders
+- [x] Recurring reminders
 - [x] [Reaction-buttons](https://github.com/outarde/remindrix/blob/main/docs/usage.md#reaction-buttons)
 #### Language and Translation:
 - [x] Adding languages

@@ -8,6 +8,7 @@ Example commands:
 - `remind tomorrow evening be kind with people` - create a reminder with predefined `evening` time. The slash is not used if the option `on_command` is disabled in the settings.
 - `19 feb afternoon to have a fantasy` - create a reminder if the `quick_remind` option in the settings is on.
 - `/errinern einen Stuhl reparieren` - creates a reminder for the localized (German) command, if that language is selected, for default `morning` time this or the next day, since neither time nor date is specified and, as expected, `remind_undated` is turned on in the settings.
+- `/remind (cron: 0 3 * * * ) create a backup` - create a recurring reminder in Vixie-style Cron syntax for 3:00 AM every day. The brackets `()` and the text `cron:` are mandatory.
 
 > [!WARNING]
 > Currently, the American format of writing the month and then the day are not supported, as is the 12-hour system without am/pm labels.
@@ -33,7 +34,7 @@ Send the `/list` command to view help information. The full command for displayi
 You should filter reminders by their scope:
 
 - ⏲️ `pending` — scheduled reminders;
-- 🟢 `sent` — reminders that have already been sent (their scheduled time has passed);
+- 🟢 `sent` — reminders that have already been sent (their scheduled time has passed or they have been marked as sent);
 - 🔴 `missed` — reminders that failed to be sent on time (currently, this only happens if the bot was offline).
 
 Other parameters are set to default values: page `1`; the number of reminders per page is determined by the `list_size` variable in the configuration (default is `30`); and the default sort order is ascending (`asc`) by date for `pending` reminders, and descending (`desc`) for all other statuses.
@@ -50,7 +51,9 @@ After reminders are sent, they are not deleted from the database but marked as s
 > Reminders are stored unencrypted.
 
 ### Statuses
-Currently, only three statuses are implemented for reminders: pending, sent and missed. Interaction with them is not provided. These are more in the nature of reminder states than characteristics that a user sets in order to manage them.
+Currently, only three statuses are implemented for reminders: pending, sent and missed. These are more in the nature of reminder states than characteristics that a user sets in order to manage them. 
+
+Use the reaction-button `🟢` below the reminder's message to mark a reminder as sent. Once you do, the button will disappear. To re-queue a reminder, you must create a new one.
 
 ### Reaction-Buttons
 Reaction-buttons are a way to interact with entities linked to specific messages—for instance, pagination buttons on a message containing a list of reminders. When a user "presses" one—which, in practice, means adding their own reaction to a message where the bot has already placed a reaction acting as a button specific action is triggered.
@@ -63,6 +66,26 @@ Furthermore, an earlier version of the implementation tracked the IDs of the but
 Additionally, there is a limitation regarding these "button presses": after a user selects a reaction, they must remove it before they can select it again. (The Matrix protocol does not allow a user to send the same reaction multiple times.) Treating the removal of a reaction as equivalent to a button press struck us as a solution that might not be intuitive for users. Furthermore, due to the specifics of the Matrix Rust SDK (the content of a redacted reaction event (`RedactedMessageLikeEvent { content: RedactedReactionEventContent }`) lacks a `related_to` field) we would have had to store user reactions in a database. Then, whenever **any** reaction was removed, we would have needed to verify whether the reaction ID (from the `RedactedSyncMessageLikeEvent` structure) was linked to the ID of the message being listed, and only then trigger a page flip. This would have created unnecessary overhead.
 
 I also considered using the `moka` crate to store the state of the buttons, which would avoid the need to query the database. This same crate could be used to implement features such as triggering a "reaction" when the end of a list is reached. A reaction that would then disappear when the user scrolls in the opposite direction or when its TTL in `moka` expires. However, it seems likely that triggering a reaction for every single click would become annoying; the buttons would shift position, meaning the button on the right wouldn't always stay on the right, even though it would still trigger a reaction. Furthermore, while using reactions to signal that the end of a list has been reached is an elegant touch, it might not be intuitively understood by everyone.
+
+## Recurring Reminders
+### Why Cron?
+Recurring reminders use Vixie-style Cron syntax. Supporting natural language expressions in languages other than English proved unfeasible, and restricting recurring reminders to English alone would undermine the bot's multilingual nature. Furthermore, such expressions would not be very intuitive to input.
+
+### Syntax
+Cron syntax can be complex — check your expressions on sites like [crontab.guru](https://crontab.guru/).
+
+In "natural" mode, replace the time specification at the beginning with a Cron expression, enclosed in parentheses and prefixed with "cron: ". For example: `/remind (cron: */2 * * * *) not to worry`.
+
+In CLI mode, simply use the `--cron` (or `-c`) flag, enclosing the Cron expression in quotation marks. For example: `/remind --cron "0 22 * * 1-5" send boring report`.
+
+Expressions like `@daily`, `@hourly`, etc., are also supported. Note that seconds are not supported - reminders at that frequency are generally useless and could trigger server-side rate limits.
+
+### How to Stop Recurring Reminders
+When a reminder is created, it now includes a `🟢` button, which matches the icon used to indicate that a reminder has been sent. Clicking this button marks the reminder as "sent." For recurring reminders, this button appears with every new notification. 
+
+You can customize the visual effect via `config.yaml`: the `strikethrough_marked_sent` parameter enables a strikethrough on the reminder text; if disabled, the bot will simply append a "completed" icon to the text.
+
+If `send_reactions` is disabled in the config, an additional message will be sent. However, completed reminders are not marked with a reaction to not mix the area used for buttons and states with the status indicators for reminders.
 
 ## Rooms and Users Settings
 ### Settings Distribution
@@ -103,16 +126,19 @@ You don't need to enable this mode specifically: the bot tries to recognize any 
 | `--room` | The room to delegate the reminder to, in the `!unique_room_code:homeserver_url` format. You can get it from the *share* in the Element X client. | No. |
 | `--user` | The user to delegate the reminder to, in the `@user:homeserver_url` format. You can even mention yourself so that a mention notification appears in the group chat. This option does not search for a room containing the specified user! | No. |
 | `-i`, `--interval` | If the flag is specified, the entered date and time will be used as an interval. | No, defaults to `false`. |
+| `-c`, `--cron` | Vixie-style Cron expression in quotation marks. | No. |
 >[!IMPORTANT]
 >Use the short form of parameters only where they are specified in the short form in the table. Time parameters do not have a short form because their first letter would either match the date parameters or the system help command `-h`.
 
 **Example commands**:
 - `remind --date=30.11.2026 make hot chocolate`
 - `remind -t 8pm take a bath`
-- `remind -d 1 -m 11 --time 00:00 Halloween` - creates a reminder on November 1st at midnight.
-- `remind --hour 1 -i Check the pie in the oven` - creates a reminder one hour from the current time.
+- `remind -d 1 -m 11 --time 00:00 Halloween` - create a reminder on November 1st at midnight.
+- `remind --hour 1 -i Check the pie in the oven` - create a reminder one hour from the current time.
 - `remind --time 00:30 -i take a hot bath` or `remind --min 30 -i take a hot bath` - remind in half an hour.
 - `remind --user=@reminder-bot:matrix.org call my name`
+- `/remind --cron "0 12 */2 * *" water the flowers` - create a reminder that repeats every two days at 12 AM
+- `/remind --cron @weekly to call uncle`
 
 ### Time and Delegation
 If you delegate a reminder to another room, the reminder will use that room's time zone. Default time settings cannot be used in this case, as it is unknown which specific user they would apply to. Even if you specify a user via the `--user` parameter, the Remindrix-bot will use your `default_time` rather than the one saved for that user.

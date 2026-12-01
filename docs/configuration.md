@@ -65,6 +65,7 @@ Confirm that you want to create or overwrite a settings file.
 | `list_size`         | Default length for the reminder list (the `/list` command to the bot).                                                                                                                                                                 | `30`        |
 | `messages_for_pages`         | Send new pages for reminders list as new messages instead of editing the single message.                                                                                                                                                                 | `false`        |
 | `thread_for_pages`         | Send new pages for reminders list as replies in a thread.                                                                                                                                                                 | `false`        |
+| `strikethrough_marked_sent`         | Strikethrough the text of recurring reminders that you have manually marked as completed.                                                                                                                                                                 | `false`        |
 
 > [!NOTE]
 >  New versions may contain incompatible configuration changes. We'll reflect these in the releases notes.
