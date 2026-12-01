@@ -20,6 +20,7 @@ A chatbot for reminders on Matrix servers focused on multilingual support and us
 - 📋 Send a summary of missed reminders in each room.
 - 🎹 Customizable command aliases, calling the bot without a command for quick reminders, and mentioning the bot in group chats to activate it.
 - 👩‍💻 "Pro" or CLI mode with flags for date, time, interval, and reminder delegation to other room.
+- 🔁 Cron syntax for recurring reminders.
 ## Matrix Account Features
 - Login to the bot's Matrix account with a password and token, automatic device verification and backup if this is the first device for the account, and receiving a recovery key
 - Manual verification with a recovery key if the bot account has been logged in to before, and backup enabled via the command line (CLI)
