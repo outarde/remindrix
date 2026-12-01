@@ -714,83 +714,109 @@ reminder.recurring.notification.room-delegated:
 
 reminder.missed:
   en: |
-    ⚠️ Missed reminders in this room: 
+    **⚠️ Missed reminders in this room:**
+
     %{sum}
   de: |
-    ⚠️ Verpasste Erinnerungen in diesem Raum:
+    **⚠️ Verpasste Erinnerungen in diesem Raum:**
+
     %{sum}
   fr: |
-    ⚠️ Rappels manqués dans cette pièce:
+    **⚠️ Rappels manqués dans cette pièce:**
+
     %{sum}
   it: |
-    ⚠️ Promemoria non visualizzati in questa stanza:
+    **⚠️ Promemoria non visualizzati in questa stanza:**
+
     %{sum}
   es: |
-    ⚠️ Recordatorios omitidos en esta sala:
+    **⚠️ Recordatorios omitidos en esta sala:**
+
     %{sum}
   sv: |
-    ⚠️ Missade påminnelser i det här rummet:
+    **⚠️ Missade påminnelser i det här rummet:**
+
     %{sum}
   pl: |
-    ⚠️ Pominięte przypomnienia w tym pokoju:
+    **⚠️ Pominięte przypomnienia w tym pokoju:**
+
     %{sum}
   cs: |
-    ⚠️ Zmeškané připomínky v této místnosti:
+    **⚠️ Zmeškané připomínky v této místnosti:**
+
     %{sum}
   fi: |
-    ⚠️ Tässä huoneessa olevat muistutukset, jotka eivät ole tulleet mieleen:
+    **⚠️ Tässä huoneessa olevat muistutukset, jotka eivät ole tulleet mieleen:**
+
     %{sum}
   ja: |
-    ⚠️ この部屋で見逃したリマインダー:
+    **⚠️ この部屋で見逃したリマインダー:**
+
     %{sum}
   zh: |
-    ⚠️ 本房间未收到的提醒:
+    **⚠️ 本房间未收到的提醒:**
+
     %{sum}
   ru: |
-    ⚠️ Пропущенные напоминания в этой комнате: 
+    **⚠️ Пропущенные напоминания в этой комнате:**
+
     %{sum}
   uk: |
-    ⚠️ Пропущені нагадування у цій кімнаті: 
+    **⚠️ Пропущені нагадування у цій кімнаті:**
+
     %{sum}
 reminder.missed-recurring:
   en: |
-    ⌛ Missed recurring reminders in this room: 
+    **⌛ Missed recurring reminders in this room (have been re-queued):**
+
     %{sum}
   de: |
-    ⌛ Verpasste wiederkehrende Erinnerungen in diesem Raum:
+    **⌛ Verpasste wiederkehrende Erinnerungen in diesem Raum:**
+
     %{sum}
   fr: |
-    ⌛ Rappels récurrents manqués dans cette salle :
+    **⌛ Rappels récurrents manqués dans cette salle :**
+
     %{sum}
   it: |
-    ⌛ Promemoria ricorrenti persi in questa stanza:
+    **⌛ Promemoria ricorrenti persi in questa stanza:**
+
     %{sum}
   es: |
-    ⌛ Recordatorios recurrentes omitidos en esta sala:
+    **⌛ Recordatorios recurrentes omitidos en esta sala:**
+
     %{sum}
   sv: |
-    ⌛ Missade återkommande påminnelser i det här rummet:
+    **⌛ Missade återkommande påminnelser i det här rummet:**
+
     %{sum}
   pl: |
-    ⌛ Pominięte cykliczne przypomnienia w tym pomieszczeniu:
+    **⌛ Pominięte cykliczne przypomnienia w tym pomieszczeniu:**
+
     %{sum}
   cs: |
-    ⌛ Zmeškaná opakující se připomenutí v této místnosti:
+    **⌛ Zmeškaná opakující se připomenutí v této místnosti:**
+
     %{sum}
   fi: |
-    ⌛ Tässä huoneessa väliin jääneet toistuvat muistutukset:
+    **⌛ Tässä huoneessa väliin jääneet toistuvat muistutukset:**
+
     %{sum}
   ja: |
     ⌛ このルームで見逃した定期リマインダー:
+
     %{sum}
   zh: |
     ⌛ 此房间内错过的周期性提醒：
+
     %{sum}
   ru: |
-    ⌛ Пропущенные повторяющиеся напоминания в этой комнате:
+    **⌛ Пропущенные повторяющиеся напоминания в этой комнате:**
+
     %{sum}
   uk: |
-    ⌛ Пропущені повторювані нагадування в цій кімнаті:
+    **⌛ Пропущені повторювані нагадування в цій кімнаті:**
+
     %{sum}
 
 reminder.summary-item.personal:
