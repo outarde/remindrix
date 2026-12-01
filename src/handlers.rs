@@ -420,6 +420,7 @@ pub async fn on_reaction(
 
         // Reminder
         Some(ReactionButton::Done) => BotReactionsCommand::SetReminderSent,
+        // Some(ReactionButton::GreenSquare) => BotReactionsCommand::SetReminderSent,
         None => return
     };
 
@@ -616,9 +617,11 @@ async fn handle_status_update(
             match super::list::from_raw_reminders(cmd_ctx.ctx.clone(), vec![r]) {
                 Ok(rm) => rm[0].clone(),
                 Err(e) => {
-                    tracing::error!("
-                        Error parsing a reminder for the message {} when attempt to update its status: {}",
-                        message_id, e
+                    tracing::error!(
+                        error = %e,
+                        "Error parsing a reminder for the message {} when attempt to update \
+                        its status",
+                        message_id
                     );
                     return Ok(())
                 }
@@ -626,9 +629,9 @@ async fn handle_status_update(
         },
         // Mute this error: a reaction can be sent to a message that was never a reminder message.
         Err(ReminderError::NoMessageRelation) => {
-            tracing::warn!("
-                Could not find a reminder to update its status for the message: {} \
-                However, the message might never has been intended as a reminder.",
+            tracing::warn!(
+                "Could not find a reminder to update its status for the message: {} \
+                However, the message might never has been intended as a reminder",
                 message_id
             );
             return Ok(())
@@ -655,30 +658,34 @@ async fn handle_status_update(
         }
     };
 
-    // Send reaction or successfull message
-    // if cmd_ctx.bot_config().send_reactions {
-    cmd_ctx.msng.react(message_id.to_owned(), super::messaging::MessageReaction::Stopwatch).await;
-
-    let reply = Reply {
-        event_id: message_id.to_owned(),
-        // enforce_thread: EnforceThread::Threaded(ReplyWithinThread::Yes),
-        enforce_thread: EnforceThread::Unthreaded,
-        add_mentions: AddMentions::No
-    };
-    let _ = cmd_ctx.msng.reply_with_event_id(&msg, reply).await;
-
-    // Strikethrough reminder's text
-    /*
-    if cmd_ctx.bot_config().strikethrough_marked_sent {
-        let prev_msg = super::reminder::format_reminder_text(
-            &reminder.data,
-            &cmd_ctx.settings.room.room_lang,
-            super::reminder::MessageType::Notification
-        );
-        let new_msg = format!("~{}~", &prev_msg);
-        let _ = cmd_ctx.msng.edit_message(&message_id, new_msg).await;
+    // Send successfull message if reactions are disabled. We do not send reaction because
+    // we do not want to mix the visual representation of a reminder's status with the reactions.
+    if !cmd_ctx.bot_config().send_reactions {
+        let reply = Reply {
+            event_id: message_id.to_owned(),
+            // enforce_thread: EnforceThread::Threaded(ReplyWithinThread::Yes),
+            enforce_thread: EnforceThread::Unthreaded,
+            add_mentions: AddMentions::No
+        };
+        let _ = cmd_ctx.msng.reply_with_event_id(&msg, reply).await;
     }
-    */
+
+    // Strikethrough reminder's text or add 🟢
+    let prev_msg = super::reminder::format_reminder_text(
+        &reminder.data,
+        &cmd_ctx.settings.room.room_lang,
+        super::reminder::MessageType::Notification
+    );
+    if cmd_ctx.bot_config().strikethrough_marked_sent {
+        // Remove trailing whitespace
+        let new_msg = format!("🟢~{}~", prev_msg.trim_end());
+        let _ = cmd_ctx.msng.edit_message(&message_id, &new_msg).await;
+    }
+    else {
+        // Remove trailing whitespace
+        let new_msg = format!("🟢{}", prev_msg.trim_end());
+        let _ = cmd_ctx.msng.edit_message(&message_id, &new_msg).await;
+    }
     
     // Remove relations and buttons
     let messages_ids = cmd_ctx.ctx.db_ctx.reminders.remove_and_get_relations_for_ids(vec![reminder.id.clone()]).await?;

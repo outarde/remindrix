@@ -29,7 +29,6 @@ pub enum MessageReaction {
     #[strum(serialize = "✅")] Check,
     #[strum(serialize = "❌")] Cross,
     #[strum(serialize = "🟢")] Done,
-    #[strum(serialize = "🟩")] GreenSquare,
     #[strum(serialize = "⭕")] Cancel,
     #[strum(serialize = "⏲️")] Timer, 
     #[strum(serialize = "🕒")] Clock,
@@ -87,7 +86,6 @@ pub enum ReactionButton {
     #[strum(serialize = "⏩")] Next,
     #[strum(serialize = "⏪")] Previous,
     #[strum(serialize = "🟢")] Done,
-    #[strum(serialize = "🟩")] GreenSquare,
 }
 
 // ===== Messages =====
