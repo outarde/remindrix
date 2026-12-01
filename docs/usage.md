@@ -72,13 +72,14 @@ I also considered using the `moka` crate to store the state of the buttons, whic
 Recurring reminders use Vixie-style Cron syntax. Supporting natural language expressions in languages other than English proved unfeasible, and restricting recurring reminders to English alone would undermine the bot's multilingual nature. Furthermore, such expressions would not be very intuitive to input.
 
 ### Syntax
-Cron syntax can be complex — check your expressions on sites like [crontab.guru](https://crontab.guru/).
-
 In "natural" mode, replace the time specification at the beginning with a Cron expression, enclosed in parentheses and prefixed with "cron: ". For example: `/remind (cron: */2 * * * *) not to worry`.
 
 In CLI mode, simply use the `--cron` (or `-c`) flag, enclosing the Cron expression in quotation marks. For example: `/remind --cron "0 22 * * 1-5" send boring report`.
 
 Expressions like `@daily`, `@hourly`, etc., are also supported. Note that seconds are not supported - reminders at that frequency are generally useless and could trigger server-side rate limits.
+
+> [!TIP]
+> Cron syntax can be complex — check your expressions on sites like [crontab.guru](https://crontab.guru/).
 
 ### How to Stop Recurring Reminders
 When a reminder is created, it now includes a `🟢` button, which matches the icon used to indicate that a reminder has been sent. Clicking this button marks the reminder as "sent." For recurring reminders, this button appears with every new notification. 
