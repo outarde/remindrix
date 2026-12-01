@@ -189,7 +189,7 @@ impl BotConfig {
         false
     }
     fn strikethrough_marked_sent() -> bool {
-        true
+        false
     }
 
     /// Create config.yaml from config variable
