@@ -219,6 +219,16 @@ impl RoomMessenger {
         
         let _ = self.room.send(content).await;
     }
+    pub async fn react_str(
+        &self,
+        event_id: OwnedEventId,
+        reaction_str: &str
+    ) {
+        let annotation = Annotation::new(event_id, reaction_str.to_string());
+        let content = ReactionEventContent::new(annotation);
+        
+        let _ = self.room.send(content).await;
+    }
     /// Send reaction to the related event (message).
     pub async fn react_with_event_id(
         &self,
@@ -234,7 +244,7 @@ impl RoomMessenger {
         Ok(reaction_event_id)
     }
     /// Send multiple reactions.
-    pub async fn react_bundle(
+    pub async fn react_multiple(
         &self,
         event_id: OwnedEventId,
         emojis: Vec<MessageReaction>
@@ -245,6 +255,16 @@ impl RoomMessenger {
             
             let _ = self.room.send(content).await;
         }
+    }
+    pub async fn react_bundle(
+        &self,
+        event_id: OwnedEventId,
+        emojis: Vec<MessageReaction>
+    ) {
+        let annotation = Annotation::new(event_id.clone(), emojis.iter().map(|e| e.to_string()).collect::<String>());
+        let content = ReactionEventContent::new(annotation);
+        
+        let _ = self.room.send(content).await;
     }
 }
 /*
@@ -266,11 +286,51 @@ async fn send_error(err: &ReminderError, cmd_ctx: &CommandContext) {
 */
 
 // ===== Reactions =====
+pub fn get_str_for_duration(
+    numbers: Vec<i32>,
+) -> String {
+    // First positive number
+    let (idx, duration) = numbers
+        .iter()
+        .enumerate()
+        .find(|&(_, &x)| x > 0)
+        .map(|(idx, &x)| (MessageReaction::from_digit_time_type(idx as u32), x)).unwrap_or((MessageReaction::Timer, 0));
+    // let duration_emoji = MessageReaction::from_digit_time_type(idx as u32);
+
+    let result = format!("{} {}", duration, idx);
+
+    result
+}
 /// Get digits emojis before utc_dt.
-pub fn get_emojis_for_duration(
+pub fn get_emojis_for_duration_as_str(
+    numbers: Vec<i32>,
+) -> String {
+    let (duration_emoji, digits_emojis) = match get_digits(numbers) {
+        Some((leading, digits)) => {
+            let mut digits_emojis = digits.iter().map(|&d| (MessageReaction::from_digit(d)).to_string()).collect::<Vec<_>>();
+            digits_emojis.reverse();
+            
+            // emojis.push(MessageReaction::from_digit_time_type(leading as u32));
+            let duration_emoji = MessageReaction::from_digit_time_type(leading as u32);
+            (duration_emoji, digits_emojis)
+            /*
+            once(MessageReaction::from_digit_time_type(leading as u32))
+                .chain(digits.into_iter().map(|d| MessageReaction::from_digit(d)))
+                .collect::<Vec<MessageReaction>>()
+            */
+        },
+        None => (MessageReaction::Timer, vec![])
+    };
+
+    let result = format!("{} {}", digits_emojis.join("").to_string(), duration_emoji);
+
+    return result;
+}
+/// Converts digits into emojis; if the digits are identical, it returns a timer emoji.
+pub fn get_unique_emojis_for_duration(
     numbers: Vec<i32>,
 ) -> Vec<MessageReaction> {
-    let emojis = match get_digits(numbers) {
+    let emojis = match get_unique_digits(numbers) {
         Some((leading, digits)) => {
             once(MessageReaction::from_digit_time_type(leading as u32))
                 .chain(digits.into_iter().map(|d| MessageReaction::from_digit(d)))
@@ -284,9 +344,28 @@ pub fn get_emojis_for_duration(
 }
 
 //===== Calculations =====
+pub fn get_digits(
+    numbers: Vec<i32>
+) -> Option<(usize, Vec<u32>)> {
+    // First positive number
+    let (idx, mut d) = numbers
+        .iter()
+        .enumerate()
+        .find(|&(_, &x)| x > 0)
+        .map(|(idx, &x)| (idx, x))?;
+
+    // Get digits from the number if it exists.
+    let mut digits = Vec::new();
+    while d > 0 {
+        digits.push((d % 10) as u32);
+        d /= 10;
+    }
+    // we don't need reverse() as new reactions appear at the left of message bubble.
+    Some((idx, digits))
+}
 /// Return the largest number as digits and its time dimension 
 /// (months -> weeks -> days -> hours -> minutes).
-pub fn get_digits(
+pub fn get_unique_digits(
     numbers: Vec<i32>
 ) -> Option<(usize, Vec<u32>)> {
     // First positive number, whose remainder when divided by 11 is not 0.

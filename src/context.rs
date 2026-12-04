@@ -202,8 +202,8 @@ impl CommandContext {
                 && &reminder.data.room_id == &self.settings.room.room_id 
             {
                 let numbers = super::messaging::calculate_durations(reminder.data.utc_dt);
-                let emojis = super::messaging::get_emojis_for_duration(numbers);
-                self.msng.react_bundle(event.event_id.clone(), emojis).await;
+                let emojis = super::messaging::get_emojis_for_duration_as_str(numbers);
+                self.msng.react_str(event.event_id.clone(), &emojis).await;
             }
             else {
                 self.msng.react(event.event_id.clone(), MessageReaction::Timer).await;
