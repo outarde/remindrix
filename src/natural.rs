@@ -10,7 +10,7 @@ use matrix_sdk::{
 use anyhow::Result;
 use jiff::{
     Zoned, ToSpan, Timestamp,
-    civil::{DateTime as CivilDateTime},
+    civil::{DateTime as CivilDateTime, Date},
     tz::TimeZone
 };
 use regex::Regex;
@@ -40,13 +40,13 @@ struct ParsedReminder {
 }
 
 /// Day options in natural language.
-enum NaturalDay {
+pub enum NaturalDay {
     Today,
     Tomorrow,
 }
 
 impl NaturalDay {
-    fn from_str(text: &str, i18n_today: &str, i18n_tomorrow: &str) -> Option<Self> {
+    pub fn from_str(text: &str, i18n_today: &str, i18n_tomorrow: &str) -> Option<Self> {
         if text == i18n_today {
             Some(NaturalDay::Today)
         } else if text == i18n_tomorrow {
@@ -203,18 +203,40 @@ fn parse_reminder_data(
     } else {
         None
     };
+
+    // Day, month and year
+    let (day, month, year) = match (caps.name("day"), caps.name("month"), caps.name("year")) {
+        (Some(d), Some(m), Some(y)) => (d.as_str().to_string(), m.as_str().to_lowercase(), y.as_str().to_lowercase()),
+        (Some(d), Some(m), None) => (d.as_str().to_string(), m.as_str().to_lowercase(), now.year().to_string()),
+        (Some(d), None, None) => (d.as_str().to_string(), now.month().to_string(), now.year().to_string()),
+        _ => {
+            if let Some(d_nat) = caps.name("day_natural") {
+                match parse_natural_date(d_nat.as_str(), cmd_ctx.i18n.clone(), &now.date()) {
+                    Some((d, m, y)) => (d, m, y),
+                    None => return Err(ReminderError::InvalidDateFormat)
+                }
+            } else {
+                if !cmd_ctx.ctx.bot_config.remind_undated && schedule.is_none() {
+                    return Err(ReminderError::NoDate);
+                }
+
+                is_auto = true;
+                (now.day().to_string(), now.month().to_string(), now.year().to_string())
+            }
+        }
+    };
     
-    // Day and month
-    let (day, month) = if let (Some(d), Some(m)) = (caps.name("day"), caps.name("month")) {
-        (d.as_str().to_string(), m.as_str().to_lowercase())
-    } else if let Some(d_nat) = caps.name("day_natural") {
-        let natural_day = NaturalDay::from_str(d_nat.as_str(), &cmd_ctx.i18n.today, &cmd_ctx.i18n.tomorrow);
-        match natural_day {
-            Some(NaturalDay::Today) => (now.day().to_string(), now.month().to_string()),
-            Some(NaturalDay::Tomorrow) => {
-                let tomorrow = now.checked_add(1.days())?.date();
-                (tomorrow.day().to_string(), tomorrow.month().to_string())
-            },
+    /*
+    // Day, month and year
+    let (day, month, year) = if let (Some(d), Some(m), Some(y)) = (caps.name("day"), caps.name("month"), caps.name("year")) {
+        (d.as_str().to_string(), m.as_str().to_lowercase(), y.as_str().to_lowercase())
+    } 
+    else if let (Some(d), Some(m)) = (caps.name("day"), caps.name("month")) {
+        (d.as_str().to_string(), m.as_str().to_lowercase(), now.year().to_string())
+    } 
+    else if let Some(d_nat) = caps.name("day_natural") {
+        match parse_natural_date(d_nat.as_str(), cmd_ctx.i18n.clone(), &now.date()) {
+            Some((d, m, y)) => (d, m, y),
             None => return Err(ReminderError::InvalidDateFormat)
         }
     } else {
@@ -222,13 +244,9 @@ fn parse_reminder_data(
             return Err(ReminderError::NoDate);
         }
         is_auto = true;
-        (now.day().to_string(), now.month().to_string())
+        (now.day().to_string(), now.month().to_string(), now.year().to_string())
     };
-
-    // Year
-    let year = caps.name("year")
-        .map(|y| y.as_str().to_string())
-        .unwrap_or_else(|| now.year().to_string());
+    */
 
     // Time
     let (hour, min) = if let (Some(h), Some(m)) = (caps.name("hour"), caps.name("min")) {
@@ -320,4 +338,17 @@ fn build_datetime_utc(
     } else { (utc_dt, civil_dt) };
 
     Ok((utc_dt, civil_dt))
+}
+
+/// Try to parse date from words "today", "tomorrow", etc
+pub fn parse_natural_date(date_str: &str, i18n: Arc<I18nManager>, today: &Date) -> Option<(String, String, String)> {
+    let natural_day = NaturalDay::from_str(date_str, &i18n.today, &i18n.tomorrow);
+    match natural_day {
+        Some(NaturalDay::Today) => Some((today.day().to_string(), today.month().to_string(), today.year().to_string())),
+        Some(NaturalDay::Tomorrow) => {
+            let tomorrow = today.checked_add(1.days()).ok()?;
+            Some((tomorrow.day().to_string(), tomorrow.month().to_string(), tomorrow.year().to_string()))
+        },
+        None => None
+    }
 }
