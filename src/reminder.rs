@@ -273,6 +273,7 @@ pub struct _RawReminderMessage {
 pub struct ReminderButtons {
     pub message: OwnedEventId,
     pub sent_button: Option<OwnedEventId>,
+    pub cancel_button: Option<OwnedEventId>,
 }
 
 /// Raw state of ReminderButtons.
@@ -280,6 +281,12 @@ pub struct ReminderButtons {
 pub struct RawReminderButtons {
     pub room_id: String,
     pub value: String,
+}
+
+/// A plan of which buttons will be sent.
+pub struct ReminderButtonsScheme {
+    pub sent_button: bool,
+    pub cancel_button: bool,
 }
 
 // ===== Reminders =====
@@ -577,7 +584,11 @@ async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder
     // Save the link between the reminder and the message.
     // Stop all future reminders if an error occurs, 
     // __since there will be no button available to disable them__.
-    if let Err(e) = set_relation_and_buttons(&cmd_ctx, &reminder, &message_id).await {
+    let buttons_scheme = ReminderButtonsScheme {
+        sent_button: true,
+        cancel_button: false,
+    };
+    if let Err(e) = send_and_set_relation_and_buttons(&cmd_ctx, &reminder, &message_id, buttons_scheme).await {
         let msg = t!(e.to_string(), locale = &cmd_ctx.settings.room.room_lang);
         let _ = cmd_ctx.msng.text_md(&msg).await;
 
@@ -589,7 +600,12 @@ async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder
 }
 
 /// Save relation between the reminder and the message and send buttons below the message.
-pub async fn set_relation_and_buttons(cmd_ctx: &CommandContext, reminder: &Reminder, message_id: &EventId) -> Result<(), ReminderError> {
+pub async fn send_and_set_relation_and_buttons(
+    cmd_ctx: &CommandContext,
+    reminder: &Reminder,
+    message_id: &EventId,
+    buttons_scheme: ReminderButtonsScheme,
+) -> Result<(), ReminderError> {
     // Save relation.
     let _ = cmd_ctx.ctx.db_ctx.reminders.set_reminder_message(
         message_id,
@@ -601,14 +617,8 @@ pub async fn set_relation_and_buttons(cmd_ctx: &CommandContext, reminder: &Remin
         ReminderError::NoMessageRelation
     })?;
 
-    // Send button in a chat.
-    let button_id = cmd_ctx.msng.react_with_event_id(message_id.to_owned(), MessageReaction::Done).await.map_err(|_| ReminderError::ButtonsNotAdded)?;
-    
-    // Store buttons to cleanup them later.
-    let buttons = ReminderButtons {
-        message: message_id.to_owned(),
-        sent_button: Some(button_id)
-    };
+    // Send buttons in a chat.
+    let buttons = send_message_buttons(&cmd_ctx, &message_id, buttons_scheme).await?;
 
     // Mute DB error because storing data about the button is only necessary for deleting the button
     if let Err(e) = cmd_ctx.ctx.db_ctx.reminders.set_reminder_buttons(
@@ -622,6 +632,49 @@ pub async fn set_relation_and_buttons(cmd_ctx: &CommandContext, reminder: &Remin
     tracing::info!("The reminder #{} was linked to a message and buttons", reminder.id);
 
     Ok(())
+}
+
+pub async fn send_message_buttons(
+    cmd_ctx: &CommandContext,
+    message_id: &EventId,
+    buttons_scheme: ReminderButtonsScheme,
+) -> Result<ReminderButtons, ReminderError> {
+    // Experimanetal:
+    /*
+    // ButtonsScheme {sent_button: Option<MessageReaction>, ...}
+    let buttons_vec: Vec<OwnedEventId> = buttons_scheme
+        .iter()
+        .map(|b| {
+            cmd_ctx.msng
+            .react_with_event_id(message_id.to_owned(), b)
+            .await
+            .map_err(|_| ReminderError::ButtonsNotAdded)?
+        }).collect();
+    */
+
+    // Send button in a chat.
+    let sent_button = if buttons_scheme.sent_button {
+        Some(cmd_ctx.msng
+            .react_with_event_id(message_id.to_owned(), MessageReaction::Done)
+            .await
+            .map_err(|_| ReminderError::ButtonsNotAdded)?)
+    } else { None };
+
+    let cancel_button = if buttons_scheme.cancel_button && cmd_ctx.bot_config().send_cancel_button {
+        Some(cmd_ctx.msng
+            .react_with_event_id(message_id.to_owned(), MessageReaction::Cancellation)
+            .await
+            .map_err(|_| ReminderError::ButtonsNotAdded)?)
+    } else { None };
+    
+    // Store buttons to cleanup them later.
+    let buttons = ReminderButtons {
+        message: message_id.to_owned(),
+        sent_button,
+        cancel_button,
+    };
+
+    Ok(buttons)
 }
 
 /// Set next target time based on the cron pattern.

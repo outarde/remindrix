@@ -504,8 +504,11 @@ pub async fn reminder_states_cleanup(ctx: Arc<super::BotContext>) -> anyhow::Res
         };
         // Remove buttons *in this room* 
         for button in reminder_buttons {
-            if let Some(sb) = button.sent_button {
-                let _ = room.redact(&sb, Some("The reminder has been marked as sent"), None).await;
+            if let Some(b) = button.sent_button {
+                let _ = room.redact(&b, Some("The reminder has been marked as sent"), None).await;
+            }
+            if let Some(b) = button.cancel_button {
+                let _ = room.redact(&b, Some("The reminder was cancelled"), None).await;
             }
 
             tokio::time::sleep(std::time::Duration::from_millis(300)).await;
@@ -536,8 +539,11 @@ pub async fn room_reminder_buttons_remove(raw_buttons: Vec<RawReminderButtons>, 
     }
 
     for button in buttons {
-        if let Some(sb) = button.sent_button {
-            let _ = room.redact(&sb, Some("The reminder has been marked as sent"), None).await;
+        if let Some(b) = button.sent_button {
+            let _ = room.redact(&b, Some("The reminder has been marked as sent"), None).await;
+        }
+        if let Some(b) = button.cancel_button {
+            let _ = room.redact(&b, Some("The reminder was cancelled"), None).await;
         }
 
         tokio::time::sleep(std::time::Duration::from_millis(300)).await;

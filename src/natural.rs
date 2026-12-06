@@ -144,7 +144,16 @@ pub async fn process_natural_reminder(
     // We would not delete the reminder if buttons are not added.
     // Even if it is recurring reminder: The reminder will trigger once; 
     // if it is not possible to add buttons again, it will be marked as missed and cancelled.
-    let _ = super::reminder::set_relation_and_buttons(&cmd_ctx, &reminder, &event.event_id).await?;
+    let buttons_scheme = super::reminder::ReminderButtonsScheme {
+        sent_button: false,
+        cancel_button: true,
+    };
+    let _ = super::reminder::send_and_set_relation_and_buttons(
+        &cmd_ctx,
+        &reminder,
+        &event.event_id,
+        buttons_scheme
+    ).await?;
 
     Ok(())
 }

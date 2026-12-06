@@ -48,7 +48,7 @@ use crate::parsers::{
 use crate::natural::{
     process_natural_reminder
 };
-use crate::messaging::ReactionButton;
+use crate::messaging::{MessageReaction, ReactionButton};
 
 static MENTION_REGEX: OnceLock<Regex> = OnceLock::new();
 
@@ -595,7 +595,16 @@ pub async fn process_cli_reminder(
     // We would not delete the reminder if buttons are not added.
     // Even if it is recurring reminder: The reminder will trigger once; 
     // if it is not possible to add buttons again, it will be marked as missed and cancelled.
-    let _ = super::reminder::set_relation_and_buttons(&cmd_ctx, &reminder, &event.event_id).await?;
+    let buttons_scheme = super::reminder::ReminderButtonsScheme {
+        sent_button: false,
+        cancel_button: true,
+    };
+    let _ = super::reminder::send_and_set_relation_and_buttons(
+        &cmd_ctx,
+        &reminder,
+        &event.event_id,
+        buttons_scheme
+    ).await?;
 
     Ok(())
 }
@@ -641,26 +650,31 @@ async fn handle_status_update(
         }
     };
 
-    // Sent a succesful message as a threaded Reply for clear visualization in the timeline.
-    // distinguish between recurring and not, RemindrNotifMessage and ReminderAddMessage.
-    let msg = match reminder.data.schedule {
-        ScheduleType::Recurring(ref cron) => {
-            t!(
-                format!("status.updated.recurring.{}", target_status as i64),
-                locale = &cmd_ctx.settings.room.room_lang
-            )
-        },
-        ScheduleType::Once => {
-            t!(
-                format!("status.updated.{}", target_status as i64),
-                locale = &cmd_ctx.settings.room.room_lang
-            )
-        }
-    };
-
-    // Send successfull message if reactions are disabled. We do not send reaction because
-    // we do not want to mix the visual representation of a reminder's status with the reactions.
-    if !cmd_ctx.bot_config().send_reactions {
+    // Send successfull message or reaction.
+    if cmd_ctx.bot_config().send_reactions {
+        let mes = t!(
+            format!("status.{}", target_status as i64),
+            locale = &cmd_ctx.settings.room.room_lang
+        );
+        let _ = cmd_ctx.msng.react_wink_str(message_id.to_owned(), &mes).await;
+    } else {
+        // Sent a succesful message as a threaded Reply for clear visualization in the timeline.
+        // distinguish between recurring and not, RemindrNotifMessage and ReminderAddMessage.
+        let msg = match reminder.data.schedule {
+            ScheduleType::Recurring(ref cron) => {
+                t!(
+                    format!("status.updated.recurring.{}", target_status as i64),
+                    locale = &cmd_ctx.settings.room.room_lang
+                )
+            },
+            ScheduleType::Once => {
+                t!(
+                    format!("status.updated.{}", target_status as i64),
+                    locale = &cmd_ctx.settings.room.room_lang
+                )
+            }
+        };
+    
         let reply = Reply {
             event_id: message_id.to_owned(),
             // enforce_thread: EnforceThread::Threaded(ReplyWithinThread::Yes),
@@ -670,21 +684,25 @@ async fn handle_status_update(
         let _ = cmd_ctx.msng.reply_with_event_id(&msg, reply).await;
     }
 
-    // Strikethrough reminder's text or add 🟢
-    let prev_msg = super::reminder::format_reminder_text(
-        &reminder.data,
-        &cmd_ctx.settings.room.room_lang,
-        super::reminder::MessageType::Notification
-    );
-    if cmd_ctx.bot_config().strikethrough_marked_sent {
-        // Remove trailing whitespace
-        let new_msg = format!("🟢~{}~", prev_msg.trim_end());
-        let _ = cmd_ctx.msng.edit_message(&message_id, &new_msg).await;
-    }
-    else {
-        // Remove trailing whitespace
-        let new_msg = format!("🟢{}", prev_msg.trim_end());
-        let _ = cmd_ctx.msng.edit_message(&message_id, &new_msg).await;
+    if target_status == ReminderStatus::Sent {
+        // Strikethrough reminder's text or add 🟢.
+        // There is no check whether a message belongs to a bot or a user so that it 
+        // remains possible to edit it.
+        let prev_msg = super::reminder::format_reminder_text(
+            &reminder.data,
+            &cmd_ctx.settings.room.room_lang,
+            super::reminder::MessageType::Notification
+        );
+        if cmd_ctx.bot_config().strikethrough_marked_sent {
+            // Remove trailing whitespace
+            let new_msg = format!("🟢~{}~", prev_msg.trim_end());
+            let _ = cmd_ctx.msng.edit_message(&message_id, &new_msg).await;
+        }
+        else {
+            // Remove trailing whitespace
+            let new_msg = format!("🟢{}", prev_msg.trim_end());
+            let _ = cmd_ctx.msng.edit_message(&message_id, &new_msg).await;
+        }
     }
     
     // Remove relations and buttons
@@ -801,7 +819,7 @@ async fn handle_list_flipping(
     else {
         // Err(ReminderError::ListNoState)?
         tracing::error!("Incorrect or empty page state value, or false positive handle_list_flipping() for event_id: {:?}, in room: {:?}", &target_event_id, &room_id);
-        cmd_ctx.wink_error_reaction(&target_event_id).await;
+        cmd_ctx.msng.react_wink_str(target_event_id.to_owned(), &MessageReaction::Cross.to_string()).await;
         return Ok(())
     };
 

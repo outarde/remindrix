@@ -28,6 +28,7 @@ pub enum MessageReaction {
     #[strum(serialize = "⏱️")] Stopwatch,
     #[strum(serialize = "✅")] Check,
     #[strum(serialize = "❌")] Cross,
+    #[strum(serialize = "✖️")] Cancellation,
     #[strum(serialize = "🟢")] Done,
     #[strum(serialize = "⭕")] Cancel,
     #[strum(serialize = "⏲️")] Timer, 
@@ -219,6 +220,7 @@ impl RoomMessenger {
         
         let _ = self.room.send(content).await;
     }
+    /// React with the &str.
     pub async fn react_str(
         &self,
         event_id: OwnedEventId,
@@ -228,6 +230,20 @@ impl RoomMessenger {
         let content = ReactionEventContent::new(annotation);
         
         let _ = self.room.send(content).await;
+    }
+    /// Temporary (winking) reaction with the &str.
+    pub async fn react_wink_str(
+        &self,
+        event_id: OwnedEventId,
+        reaction_str: &str
+    ) {
+        let annotation = Annotation::new(event_id, reaction_str.to_string());
+        let content = ReactionEventContent::new(annotation);
+        
+        if let Ok(response) = self.room.send(content).await {
+            tokio::time::sleep(tokio::time::Duration::from_secs(5)).await;
+            let _ = self.room.redact(&response.response.event_id, Some("Redact temporary reaction"), None).await;
+        }
     }
     /// Send reaction to the related event (message).
     pub async fn react_with_event_id(
@@ -254,8 +270,11 @@ impl RoomMessenger {
             let content = ReactionEventContent::new(annotation);
             
             let _ = self.room.send(content).await;
+
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
         }
     }
+    /// Send multiple reactions as a single string.
     pub async fn react_bundle(
         &self,
         event_id: OwnedEventId,
