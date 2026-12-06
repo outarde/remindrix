@@ -196,7 +196,8 @@ fn config_setup() -> Result<(config::BotConfig, bool)> {
     let messages_for_pages = false;
     let thread_for_pages = false;
 
-    let strikethrough_marked_sent = true;
+    let strikethrough_marked_sent = false;
+    let send_cancel_button = true;
 
     let new_config = config::BotConfig {
         lang,
@@ -218,7 +219,8 @@ fn config_setup() -> Result<(config::BotConfig, bool)> {
         list_size,
         messages_for_pages,
         thread_for_pages,
-        strikethrough_marked_sent
+        strikethrough_marked_sent,
+        send_cancel_button
     };
 
     let overwrite = Confirm::new("Overwrite current configuration if any?").with_default(true).prompt()?;

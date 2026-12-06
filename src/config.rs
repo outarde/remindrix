@@ -101,6 +101,8 @@ pub struct BotConfig {
     #[serde(default = "BotConfig::thread_for_pages")]
     pub thread_for_pages: bool,
 
+    #[serde(default = "BotConfig::send_cancel_button")]
+    pub send_cancel_button: bool,
     #[serde(default = "BotConfig::strikethrough_marked_sent")]
     pub strikethrough_marked_sent: bool,
 
@@ -187,6 +189,9 @@ impl BotConfig {
     }
     fn thread_for_pages() -> bool {
         false
+    }
+    fn send_cancel_button() -> bool {
+        true
     }
     fn strikethrough_marked_sent() -> bool {
         false
