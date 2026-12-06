@@ -326,23 +326,61 @@ pub async fn schedule_reminder(
         // Asynchronic sleep.
         tokio::time::sleep(std_duration).await;
 
-        // Try to get the room after the sleep.
-        let room = try_get_room(ctx.clone(), &reminder.data.room_id, true, Some(&reminder.id)).await?;
+        // Try to get the reminder again to check whether it still needs to be sent
+        let fresh_reminder = match get_scheduled_reminder(ctx.clone(), reminder.id.clone()).await {
+            Ok(r) => r,
+            Err(e) => {
+                tracing::warn!(
+                    warn = %e, 
+                    "The scheduled reminder #{} will not be sent \
+                    because it was marked as sent/cancelled or due to an DB error",
+                    reminder.id
+                );
 
-        // Get Settings.
-        let room_settings = ctx.settings_service.load_room(&reminder.data.room_id, Some(&room)).await;
+                return Err(e);
+            }
+        };
 
-        // Message depending on whether the reminder has been delegated.
-        let msg = format_reminder_text(&reminder.data, &room_settings.room_lang, MessageType::Notification);
-
-        // If the message was sent successfully, update the status!
-        match room.send(RoomMessageEventContent::text_markdown(msg)).await {
-            Ok(_) => ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Sent).await?,
-            Err(e) => tracing::info!("Reminder #{} was not sent due to an error: {}", reminder.id, e)
+        // Send the reminder.
+        if let Err(e) = send_reminder(ctx.clone(), fresh_reminder).await {
+            tracing::error!(error = %e, "Reminder #{} was not sent due to an error", reminder.id);
+            let _ = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Missed).await?;
         }
 
-        Ok::<_, anyhow::Error>(())
+        Ok::<_, ReminderError>(())
     });
+
+    Ok(())
+}
+
+/// Manage sending of a reminder.
+async fn send_reminder(ctx: Arc<super::BotContext>, reminder: Reminder) -> Result<(), ReminderError> {
+    // Try to get the room after the sleep.
+    let room = try_get_room(ctx.clone(), &reminder.data.room_id, true, Some(&reminder.id)).await?;
+
+    // Get a context.
+    let cmd_ctx = CommandContext::new(get_reminder_target_user(&reminder.data), room.clone(), ctx.clone()).await;
+
+    // Get Settings.
+    // let room_settings = ctx.settings_service.load_room(&reminder.data.room_id, Some(&room)).await;
+
+    // Message depending on whether the reminder has been delegated.
+    let msg = format_reminder_text(
+        &reminder.data,
+        &cmd_ctx.settings.room.room_lang, // &room_settings.room_lang,
+        MessageType::Notification
+    );
+
+    // Send a message.
+    let _ = cmd_ctx.msng.text_md_with_event_id(&msg).await.map_err(|_| ReminderError::SendReminderMessage)?;
+
+    // If the message was sent successfully, update the status!
+    let _ = ctx.db_ctx.reminders.update_reminder_status(reminder.id, ReminderStatus::Sent).await?;
+
+    // Remove relations and buttons.
+    let messages_ids = ctx.db_ctx.reminders.remove_and_get_relations_for_ids(vec![reminder.id.clone()]).await?;
+    let raw_buttons = ctx.db_ctx.reminders.remove_and_get_buttons(messages_ids).await?;
+    super::list::room_reminder_buttons_remove(raw_buttons, &room).await;
 
     Ok(())
 }
@@ -365,8 +403,6 @@ pub fn format_reminder_text(reminder_data: &ReminderData, locale: &str, msg_type
 
     let msg = match reminder_data.schedule {
         ScheduleType::Once => {
-            
-
             match reminder_data.delegation {
                 DelegationType::Personal => {
                     t!(
@@ -533,9 +569,6 @@ async fn send_recurring_reminder(ctx: Arc<super::BotContext>, reminder: Reminder
 
     // Get a context.
     let cmd_ctx = CommandContext::new(get_reminder_target_user(&reminder.data), room.clone(), ctx.clone()).await;
-
-    // Get Settings.
-    // let room_settings = ctx.settings_service.load_room(&reminder.data.room_id, Some(&room)).await;
 
     // Message depending on whether the reminder has been delegated.
     let msg = format_reminder_text(
