@@ -22,11 +22,12 @@ use jiff::{
     civil::{DateTime as CivilDateTime, Date, Time}
 };
 use croner::{Cron, parser::{Seconds, CronParser}};
-use std::string::ToString;
+use std::{string::ToString, sync::Arc};
 
 use crate::handlers::RemindArgs;
-use crate::context::{CommandContext};
+use crate::context::{CommandContext, I18nManager};
 use crate::reminder::{ReminderError, DayPeriod};
+use crate::natural::parse_natural_date;
 
 pub struct ParsedDate {
     pub day: String,
@@ -44,13 +45,18 @@ pub struct ParsedTime {
 }
 
 /// If we know date in CLI and want to parse it.
-pub fn resolve_date(args: &RemindArgs, room_tz: &TimeZone) -> Result<ParsedDate, ReminderError> {
+pub fn resolve_date(args: &RemindArgs, room_tz: &TimeZone, i18n: Arc<I18nManager>) -> Result<ParsedDate, ReminderError> {
     let today = Zoned::now().with_time_zone(room_tz.clone()).date();
     let mut is_auto: bool = false;
 
     // Try to get date from --date
     let (day, month, year) = if let Some(date_str) = &args.date {
-        parse_date_parts(&date_str, &today, true)?
+        if let Some((d, m, y)) = parse_natural_date(&date_str, i18n.clone(), &today) {
+            (d, m, y)
+        }
+        else {
+            parse_date_parts(&date_str, &today, true)?
+        }
     } else {
         (String::new(), String::new(), String::new())
     };

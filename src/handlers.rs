@@ -543,7 +543,7 @@ pub async fn process_cli_reminder(
     let date: ParsedDate = if args.interval {
         resolve_date_interval(&args, &tz)?
     } else {
-        resolve_date(&args, &tz)?
+        resolve_date(&args, &tz, cmd_ctx.i18n.clone())?
     };
 
     // Parse time.
