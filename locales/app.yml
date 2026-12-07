@@ -62,6 +62,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `at 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - if you do not specify the time, the reminder will come at `%{default_time}`
+    - instead of a time, you can specify a Cron expression in the following format: `(cron: * * * * *)`
     ###### 🪄 Commands
     - Put `/` or `!` at the beginning
     - `%{cmd_list}` - create a reminder
@@ -79,6 +80,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `um 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - Wenn du keine Uhrzeit angibst, erfolgt die Erinnerung um `%{default_time}` Uhr
+    - Anstelle einer Zeitangabe können Sie einen Cron-Ausdruck im folgenden Format angeben: `(cron: * * * * *)`
     ###### 🪄 Befehle
     – Setzen Sie `/` oder `!` vor einen Befehl
     - `%{cmd_list}`- eine Erinnerung erstellen
@@ -96,6 +98,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `à 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - Si vous ne spécifiez pas l'heure, le rappel sera envoyé à `%{default_time}`
+    - Au lieu d’une heure, vous pouvez spécifier une expression Cron selon le format suivant : `(cron: * * * * *)`
     ###### 🪄 Commandes
     - Mettez `/` ou `!` avant une commande 
     - `%{cmd_list}` - crée un rappel
@@ -113,6 +116,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `alle 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - Se non specifichi l'ora, il promemoria arriverà alle `%{default_time}`
+    - invece di un orario, è possibile specificare un'espressione Cron nel formato seguente: `(cron: * * * * *)`
     ###### 🪄 Comandi: inserisci `/` o `!` prima di un comando
     - `%{cmd_list}` - crea un promemoria
     - `%{cmd_list} --help` - stampa la guida per la modalità Pro (solo in inglese)
@@ -129,6 +133,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `a las 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - Si no especificas la hora, el recordatorio llegará a las `%{default_time}`
+    - En lugar de una hora, puedes especificar una expresión Cron con el siguiente formato: `(cron: * * * * *)`
     ###### 🪄 Comandos
     - coloque `/` o `!` antes de un comando
     - `%{cmd_list}` - crea un recordatorio
@@ -146,6 +151,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `mig 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - om du inte anger tiden kommer påminnelsen klockan `%{default_time}`
+    - istället för en tidpunkt kan du ange ett Cron-uttryck i följande format: `(cron: * * * * *)`
     ###### 🪄 Kommandon
     - Skriv `/` eller `!` i början
     - `%{cmd_list}` - skapa en påminnelse
@@ -163,6 +169,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `o 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - jeśli nie podasz godziny, przypomnienie pojawi się o `%{default_time}`
+    - zamiast konkretnego czasu możesz podać wyrażenie cron w następującym formacie: `(cron: * * * * *)`
     ###### 🪄 Polecenia
     - Wpisz `/` lub `!` na początku
     - `%{cmd_list}` - utwórz przypomnienie
@@ -180,6 +187,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `v 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - pokud nezadáte čas, připomenutí se zobrazí v `%{default_time}`
+    - namísto konkrétního času můžete zadat výraz Cron v následujícím formátu: `(cron: * * * * *)`
     ###### 🪄 Příkazy
     - Na začátek vložte `/` nebo `!`
     - `%{cmd_list}` - vytvoří připomenutí
@@ -197,6 +205,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `kello 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - jos et määritä aikaa, muistutus tulee klo `%{default_time}`
+    - kellonajan sijaan voit määrittää Cron-lausekkeen seuraavassa muodossa: `(cron: * * * * *)`
     ###### 🪄 Komennot
     - Laita `/` tai `!` komentojen eteen
     - `%{cmd_list}` - luo muistutus
@@ -214,6 +223,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `8 p.m.`
     - `%{morning}`、`%{afternoon}`、`%{evening}`
     - 時間を指定しない場合、リマインダーは`%{default_time}`に送信されます
+    - 時刻の代わりに、次のような形式でCron式を指定できます: `(cron: * * * * *)`
     ###### 🪄 コマンド
     - コマンドの前に `/` または `!` を置きます
     - `%{cmd_list}` - リマインダーを作成します
@@ -231,6 +241,7 @@ welcome.on_command:
     - `20:03`,  `20.03`, `8 p.m.`
     - `%{morning}`、`%{afternoon}`、`%{evening}`
     - 如果您未指定时间，提醒将在 `%{default_time}` 发送
+    - 除了指定具体时间外，您还可以按以下格式指定 Cron 表达式：`(cron: * * * * *)`
     ###### 🪄 命令
     - 在命令前放置 `/` 或 `!`
     - `%{cmd_list}` - 创建提醒
@@ -248,6 +259,7 @@ welcome.on_command:
       - `20:03`, `20.03`, `в 20:03`, `8 p.m.`
       - `%{morning}`, `%{afternoon}`, `%{evening}`
       - если вы не укажете время, напоминание придет в `%{default_time}`
+      - вместо времени можно указать выражение Cron в следующем формате: `(cron: * * * * *)`
     ###### 🪄 Команды
       - Поставьте `/` или `!` в начале
       - `%{cmd_list}` - создать напоминание
@@ -265,6 +277,7 @@ welcome.on_command:
     - `20:03`, `20.03`, `о 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - якщо не вказати час, нагадування надійде о `%{default_time}`
+    - замість конкретного часу можна вказати Cron-вираз у такому форматі: `(cron: * * * * *)`
     ###### 🪄 Команди
     - ставте `/` або `!` перед командою
     - `%{cmd_list}` - створити нагадування
@@ -283,6 +296,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `at 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - if you do not specify the time, the reminder will come at `%{default_time}`
+    - instead of a time, you can specify a Cron expression in the following format: `(cron: * * * * *)`
     ###### 🪄 Commands
     - Put `/` or `!` at the beginning
     - `%{cmd_list}` - create a reminder, too
@@ -300,6 +314,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `um 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - Wenn du keine Uhrzeit angibst, erfolgt die Erinnerung um 9:00 Uhr
+    - Anstelle einer Zeitangabe können Sie einen Cron-Ausdruck im folgenden Format angeben: `(cron: * * * * *)`
     ###### 🪄 Befehle
     – Setzen Sie `/` oder `!` vor einen Befehl
     - `%{cmd_list}`- eine Erinnerung erstellen
@@ -317,6 +332,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `à 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - Si vous ne précisez pas l'heure, le rappel sera envoyé à `%{default_time}`
+    - Au lieu d’une heure, vous pouvez spécifier une expression Cron selon le format suivant : `(cron: * * * * *)`
     ###### 🪄 Commandes
     - Mettez `/` ou `!` avant une commande
     - `%{cmd_list}` - crée un rappel
@@ -334,6 +350,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `alle 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - Se non specifichi l'ora, il promemoria arriverà alle `%{default_time}`
+    - invece di un orario, è possibile specificare un'espressione Cron nel formato seguente: `(cron: * * * * *)`
     ###### 🪄 Comandi: inserisci `/` o `!` prima di un comando
     - `%{cmd_list}` - crea un promemoria
     - `%{cmd_list} --help` - stampa la guida per la modalità Pro (solo in inglese)
@@ -350,6 +367,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `a las 20:03`, `8 p.m.`
     - `%{mañana}`, `%{tarde}`, `%{noche}`
     - Si no especificas la hora, el recordatorio llegará a las `%{default_time}`
+    - En lugar de una hora, puedes especificar una expresión Cron con el siguiente formato: `(cron: * * * * *)`
     ###### 🪄 Comandos
     - coloque `/` o `!` antes de un comando
     - `%{cmd_list}` - crea un recordatorio
@@ -367,6 +385,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `mig 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - om du inte anger tiden kommer påminnelsen klockan `%{default_time}`
+    - istället för en tidpunkt kan du ange ett Cron-uttryck i följande format: `(cron: * * * * *)`
     ###### 🪄 Kommandon
     - Skriv `/` eller `!` i början
     - `%{cmd_list}` - skapa en påminnelse
@@ -384,6 +403,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `o 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - jeśli nie podasz godziny, przypomnienie pojawi się o `%{default_time}`
+    - zamiast konkretnego czasu możesz podać wyrażenie cron w następującym formacie: `(cron: * * * * *)`
     ###### 🪄 Polecenia
     - Wpisz `/` lub `!` na początku
     - `%{cmd_list}` - utwórz przypomnienie
@@ -401,6 +421,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `v 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - pokud nezadáte čas, připomenutí se zobrazí v `%{default_time}`
+    - namísto konkrétního času můžete zadat výraz Cron v následujícím formátu: `(cron: * * * * *)`
     ###### 🪄 Příkazy
     - Na začátek vložte `/` nebo `!`
     - `%{cmd_list}` - vytvoří připomenutí
@@ -418,6 +439,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `kello 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - jos et määritä aikaa, muistutus tulee klo `%{default_time}`
+    - kellonajan sijaan voit määrittää Cron-lausekkeen seuraavassa muodossa: `(cron: * * * * *)`
     ###### 🪄 Komennot
     - Laita `/` tai `!` komentojen eteen
     - `%{cmd_list}` - luo muistutus
@@ -435,6 +457,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `8 p.m.`
     - `%{morning}`、`%{afternoon}`、`%{evening}`
     - 時刻を指定しない場合、リマインダーは`%{default_time}`に送信されます
+    - 時刻の代わりに、次のような形式でCron式を指定できます: `(cron: * * * * *)`
     ###### 🪄 コマンド
     - コマンドの前に `/` または `!` を置きます
     - `%{cmd_list}` - リマインダーを作成します
@@ -453,6 +476,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - 如果您未指定时间，提醒将在 `%{default_time}` 发送
+    - 除了指定具体时间外，您还可以按以下格式指定 Cron 表达式：`(cron: * * * * *)`
     ###### 🪄 命令
     - 在命令前放置 `/` 或 `!`
     - `%{cmd_list}` - 创建提醒
@@ -470,6 +494,7 @@ welcome.on_command_off:
       - `20:03`, `20.03`, `в 20:03`, `8 p.m.`
       - `%{morning}`, `%{afternoon}`, `%{evening}`
       - если вы не укажете время, напоминание придет в `%{default_time}`
+      - вместо времени можно указать выражение Cron в следующем формате: `(cron: * * * * *)`
       ###### 🪄 Команды
       - Поставьте `/` или `!` в начале
       - `%{cmd_list}` - тоже создать напоминание
@@ -487,6 +512,7 @@ welcome.on_command_off:
     - `20:03`, `20.03`, `о 20:03`, `8 p.m.`
     - `%{morning}`, `%{afternoon}`, `%{evening}`
     - якщо не вказати час, нагадування надійде о `%{default_time}`
+    - замість конкретного часу можна вказати Cron-вираз у такому форматі: `(cron: * * * * *)`
     ###### 🪄 Команди
     - ставте `/` або `!` перед командою
     - `%{cmd_list}` - теж створити нагадування
@@ -982,6 +1008,35 @@ reminder.recurring.summary-item.room-delegated:
     %{text} %{date} в %{time}; %{cron_pattern}
   uk: >
     %{text} %{date} у %{time}; %{cron_pattern}
+
+status.1:
+  en: Sent
+  de: Gesendet
+  fr: Envoyé
+  it: Inviato
+  es: Enviado
+  sv: Skickat
+  pl: Wysłano
+  cs: Odesláno
+  fi: Lähetetty
+  ja: 送信済み
+  zh: 发送
+  ru: Отправлено
+  uk: Надіслано
+status.3:
+  en: Cancelled
+  de: Abgesagt
+  fr: Annulé
+  it: Annullato
+  es: Cancelado
+  sv: Avbruten
+  pl: Odwołany
+  cs: Zrušeno
+  fi: Peruttu
+  ja: キャンセル
+  zh: 取消
+  ru: Отменено
+  uk: Скасовано
 
 status.updated.1:
   en: The reminder is marked as sent.
@@ -1538,156 +1593,169 @@ list.empty-affectionately:
 list.help:
   en: |
     **📜 List of reminders**
-    *Total %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}*
+    *Total %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
     
     To display the list of reminders, specify the selection type:
     ⏲️ `pending` scheduled,
     🟢 `sent` sent,
     🔴 `missed` missed,
+    ✖️ `cancelled` cancelled.
     
     You can also specify the page number (default is `1`), the number of items per page (default is `%{list_size}`), and the order (default ascending `asc` order is for scheduled and descending `desc` is for the remaining).
     
     For example: `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   de: |
     **📜 Liste der Erinnerungen**
-    *Gesamt: %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}*
+    *Gesamt: %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     Um die Liste der Erinnerungen anzuzeigen, geben Sie den Auswahltyp an:
     ⏲️ `pending` (geplant),
     🟢 `sent` (gesendet),
     🔴 `missed` (verpasst),
+    ✖️ `cancelled` (abgesagte)
 
     Sie können zudem die Seitenzahl (Standard: `1`), die Anzahl der Einträge pro Seite (Standard: `%{list_size}`) sowie die Sortierreihenfolge festlegen (die standardmäßige aufsteigende Sortierung (`asc`) gilt für geplante Einträge, die absteigende Sortierung (`desc`) für die übrigen). 
     
     Beispiele: `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   fr: |
     **📜 Liste des rappels**
-    *Total : %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}*
+    *Total : %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     Pour afficher la liste des rappels, précisez le type de sélection :
     ⏲️ `pending` (en attente),
     🟢 `sent` (envoyés),
     🔴 `missed` (manqués),
+    ✖️ `cancelled` (annulés)
 
     Vous pouvez également indiquer le numéro de page (par défaut : `1`), le nombre d'éléments par page (par défaut : `%{list_size}`) et l'ordre de tri (l'ordre croissant par défaut (`asc`) s'applique aux éléments planifiés, tandis que l'ordre décroissant (`desc`) s'applique au reste). 
     
     Exemples : `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   it: |
     **📜 Elenco dei promemoria**
-    *Totale %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}*
+    *Totale %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     Per visualizzare l'elenco dei promemoria, specifica il tipo di selezione:
     ⏲️ `pending` (pianificati),
     🟢 `sent` (inviati),
     🔴 `missed` (mancati),
+    ✖️ `cancelled` (annullato)
 
     Puoi inoltre specificare il numero di pagina (predefinito: `1`), il numero di elementi per pagina (predefinito: `%{list_size}`) e l'ordine (predefinito è crescente (`asc`) per gli elementi pianificati, mentre è decrescente (`desc`) per i restanti). 
     
     Esempi: `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   es: |
     **📜 Lista de recordatorios**
-    *Total: %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}*
+    *Total: %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     Para mostrar la lista de recordatorios, especifica el tipo de selección:
     ⏲️ `pending` (programados),
     🟢 `sent` (enviados),
     🔴 `missed` (omitidos),
+    ✖️ `cancelled` (cancelado)
 
     También puedes indicar el número de página (por defecto es `1`), la cantidad de elementos por página (por defecto es `%{list_size}`) y el orden (ascendente predeterminado (`asc`) se aplica a los elementos programados, mientras que el descendente (`desc`) se aplica al resto). 
     
     Por ejemplo: `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   sv: |
     **📜 Lista över påminnelser**
-    *Totalt %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}*
+    *Totalt %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     För att visa listan över påminnelser, ange urvalstyp:
     ⏲️ `pending` – schemalagda,
     🟢 `sent` – skickade,
     🔴 `missed` – missade,
+    ✖️ `cancelled` – avbruten
 
     Du kan även ange sidnummer (standard är `1`), antal objekt per sida (standard är `%{list_size}`) samt sorteringsordning (standardordningen är stigande (`asc`) för schemalagda poster, och fallande (`desc`) för övriga). 
     
     Exempel: `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   pl: |
     **📜 Lista przypomnień**
-    *Łącznie: %{all_count}, ⏲️ oczekujące: %{pending_count}, 🟢 wysłane: %{sent_count}, pominięte: 🔴 %{missed_count}*
+    *Łącznie: %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     Aby wyświetlić listę przypomnień, określ typ zestawienia:
     ⏲️ `pending` – zaplanowane,
     🟢 `sent` – wysłane,
     🔴 `missed` – pominięte.
+    ✖️ `cancelled` – odwołany
 
     Możesz również podać numer strony (domyślnie `1`), liczbę elementów na stronie (domyślnie `%{list_size}`) oraz kolejność sortowania (domyślny porządek rosnący (`asc`) dotyczy elementów zaplanowanych, a porządek malejący (`desc`) – pozostałych). 
     
     Przykłady: `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   cs: |
     **📜 Seznam připomínek**
-    *Celkem %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}*
+    *Celkem %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     Pro zobrazení seznamu připomínek uveďte typ výběru:
     ⏲️ `pending` – naplánované,
     🟢 `sent` – odeslané,
     🔴 `missed` – zmeškané,
+    ✖️ `cancelled` – zrušeno
 
     Můžete také zadat číslo stránky (výchozí je `1`), počet položek na stránku (výchozí je `%{list_size}`) a pořadí (výchozí vzestupné pořadí (`asc`) platí pro naplánované položky, zatímco sestupné pořadí (`desc`) platí pro ostatn). 
     
     Například: `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   fi: |
     **📜 Muistutusluettelo**
-    *Yhteensä %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}*
+    *Yhteensä %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     Näytä muistutusluettelo määrittämällä valintatyyppi:
     ⏲️ `pending` – ajoitetut,
     🟢 `sent` – lähetetyt,
     🔴 `missed` – väliin jääneet,
+    ✖️ `cancelled` – peruttu
 
     Voit myös määrittää sivun numeron (oletus on `1`), kohteiden määrän sivulla (oletus on `%{list_size}`) sekä järjestyksen (oletusarvoinen nouseva järjestys (`asc`) koskee ajoitettuja kohteita, ja laskeva järjestys (`desc`) koskee loput). 
     
     Esimerkiksi: `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   ja: |
     **📜 リマインダー一覧**
-    *合計 %{all_count} 件、⏲️ 未送信 %{pending_count} 件、🟢 送信済み %{sent_count} 件、🔴 送信できなかったもの %{missed_count}*
+    *合計 %{all_count} 件、⏲️ %{pending_count} 件、🟢 %{sent_count} 件、🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     リマインダー一覧を表示するには、対象の種類を指定してください：
     ⏲️ `pending`（予定されているもの）、
     🟢 `sent`（送信済み）、
     🔴 `missed`（送信できなかったもの）
+    ✖️ `cancelled` (キャンセル)
 
     ページ番号（デフォルトは1）、`1`ページあたりの項目数（デフォルトは `%{list_size}`）、および並び順（デフォルトは、予定されている項目については昇順 `asc`、それ以外については降順 `desc`）を指定することも可能です。
     
     例：`/%{cmd} pending`、`/%{cmd} sent 1 50 asc`
   zh: |
     **📜 提醒列表**
-    *总计 %{all_count}，⏲️ 待发送 %{pending_count}，🟢 已发送 %{sent_count}，🔴 已错过 %{missed_count}*
+    *总计 %{all_count}，⏲️ %{pending_count}，🟢 %{sent_count}，🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     若要查看提醒列表，请指定筛选类型：
     ⏲️ `pending`（待发送），
     🟢 `sent`（已发送），
     🔴 `missed`（已错过），
+    ✖️ `cancelled` (取消)
 
     您还可以指定页码（默认为 `1`）、每页显示的条目数（默认为 `%{list_size}`）以及排序方式（默认采用升序 `asc`，适用于“已计划”项；其余项则默认采用降序 `desc`）。
     
     例如：`/%{cmd} pending`，`/%{cmd} sent 1 50 asc`。
   ru: |
     **📜 Список напоминаний**
-    *Всего %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}*
+    *Всего %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
     
-    Для отображения списка напоминаний укажите тип напоминаний:
-    ⏲️ `pending` - планируемые,
-    🟢 `sent` - отправленные,
-    🔴 `missed` - пропущенные.
+    Для отображения списка напоминаний укажите их статус:
+    ⏲️ `pending` — планируемые,
+    🟢 `sent` — отправленные,
+    🔴 `missed` — пропущенные,
+    ✖️ `cancelled` — отмененные.
     
     Также вы можете указать номер страницы (по умолчанию `1`), количество элементов на странице (по умолчанию `%{list_size}`) и порядок сортировки (по умолчанию по возрастанию для запланированных — `asc`, по убыванию для остальных — `desc`).
     
     Например: `/%{cmd} pending`, `/%{cmd} sent 1 50 asc`.
   uk: |
     **📜 Список нагадувань**
-    *Усього: %{all_count}, ⏲️ очікують: %{pending_count}, 🟢 надіслані: %{sent_count}, 🔴 пропущені: %{missed_count}*
+    *Усього: %{all_count}, ⏲️ %{pending_count}, 🟢 %{sent_count}, 🔴 %{missed_count}, ✖️ %{cancelled_count}*
 
     Щоб переглянути список нагадувань, вкажіть тип вибірки:
     ⏲️ `pending` — заплановані,
     🟢 `sent` — надіслані,
-    🔴 `missed` — пропущені.
+    🔴 `missed` — пропущені,
+    ✖️ `cancelled` — скасовані.
 
     Також можна вказати номер сторінки (за замовчуванням — `1`), кількість записів на сторінці (за замовчуванням — `%{list_size}`) та порядок сортування (для запланованих використовується порядок за зростанням `asc`, а для решти — порядок за спаданням `desc`). 
     
@@ -1734,12 +1802,28 @@ list.scope.2:
   zh: 🔴 错过了
   ru: 🔴 пропущенные
   uk: 🔴 пропущено
+list.scope.3:
+  en: ✖️ cancelled
+  de: ✖️ abgesagt
+  fr: ✖️ annulé
+  it: ✖️ annullato
+  es: ✖️ cancelado
+  sv: ✖️ avbruten
+  pl: ✖️ odwołany
+  cs: ✖️ zrušeno
+  fi: ✖️ peruttu
+  ja: ✖️ キャンセル
+  zh: ✖️ 取消
+  ru: ✖️ отменено
+  uk: ✖️ скасовано
 list.scope-short.0:
   en: ⏲️
 list.scope-short.1:
   en: 🟢
 list.scope-short.2:
   en: 🔴
+list.scope-short.3:
+  en: ✖️
 list.order.ASC:
   en: in ascending order
   de: in aufsteigender Reihenfolge
