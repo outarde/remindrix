@@ -101,6 +101,7 @@ enum BotCommand {
     Remind,
     List,
     Settings,
+    Help,
     Beep,
 }
 
@@ -140,6 +141,11 @@ impl BotCommand {
             Some((BotCommand::List, args))
         } else if cmd_ctx.bot_config().settings_commands.contains(&cmd_str) {
             Some((BotCommand::Settings, args))
+        } else if &cmd_str == "help" {
+            if !cmd_ctx.is_room_group() {
+                Some((BotCommand::Help, args))
+            }
+            else { return None; }
         } else if &cmd_str == "beep" || &cmd_str == "egg" {
             Some((BotCommand::Beep, args))
         } else {
@@ -331,6 +337,10 @@ pub async fn on_room_message(
         }
         BotCommand::Settings => {
             handle_settings(&args, event.clone(), cmd_ctx.clone()).await
+        }
+        BotCommand::Help => {
+            cmd_ctx.send_welcome_message().await;
+            Ok(())
         }
         BotCommand::Beep => {
             cmd_ctx.msng.text_md("Boop. Hello from outarde-bot.").await;
