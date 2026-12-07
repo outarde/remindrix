@@ -288,6 +288,10 @@ impl CommandContext {
             .find(|s| s.status == ReminderStatus::Missed)
             .map(|s| s.count)
             .unwrap_or(0);
+        let cancelled_count = stats.by_status.iter()
+            .find(|s| s.status == ReminderStatus::Cancelled)
+            .map(|s| s.count)
+            .unwrap_or(0);
 
         let msg = t!(
             "list.help",
@@ -296,6 +300,7 @@ impl CommandContext {
             pending_count = pending_count,
             sent_count = sent_count,
             missed_count = missed_count,
+            cancelled_count = cancelled_count,
             cmd = self.bot_config().list_commands.join(" | "),
             list_size = self.bot_config().list_size,
         );

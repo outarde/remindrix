@@ -40,6 +40,8 @@ pub enum ListScopes {
     Sent = 1,
     #[strum(ascii_case_insensitive)]
     Missed = 2,
+    #[strum(ascii_case_insensitive)]
+    Cancelled = 3,
 }
 
 /// Order for list.

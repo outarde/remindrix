@@ -109,7 +109,7 @@ enum BotCommand {
 enum BotReactionsCommand {
     NextListPage,
     PrevListPage,
-    SetReminderSent,
+    UpdateStatus(ReminderStatus),
 }
 
 impl BotCommand {
@@ -429,8 +429,8 @@ pub async fn on_reaction(
         Some(ReactionButton::Previous) => BotReactionsCommand::PrevListPage,
 
         // Reminder
-        Some(ReactionButton::Done) => BotReactionsCommand::SetReminderSent,
-        // Some(ReactionButton::GreenSquare) => BotReactionsCommand::SetReminderSent,
+        Some(ReactionButton::Done) => BotReactionsCommand::UpdateStatus(ReminderStatus::Sent),
+        Some(ReactionButton::Cancel) => BotReactionsCommand::UpdateStatus(ReminderStatus::Cancelled),
         None => return
     };
 
@@ -451,8 +451,8 @@ pub async fn on_reaction(
         BotReactionsCommand::NextListPage | BotReactionsCommand::PrevListPage => {
             handle_list_flipping(event.clone(), target_event_id, key, cmd_ctx.clone()).await
         }
-        BotReactionsCommand::SetReminderSent => {
-            handle_status_update(event.clone(), target_event_id, ReminderStatus::Sent, cmd_ctx.clone()).await
+        BotReactionsCommand::UpdateStatus(status) => {
+            handle_status_update(event.clone(), target_event_id, status, cmd_ctx.clone()).await
         }
     };
 
@@ -660,12 +660,23 @@ async fn handle_status_update(
         }
     };
 
+    // Remove relations and buttons
+    let messages_ids = cmd_ctx.ctx.db_ctx.reminders.remove_and_get_relations_for_ids(vec![reminder.id.clone()]).await?;
+    let raw_buttons = cmd_ctx.ctx.db_ctx.reminders.remove_and_get_buttons(messages_ids).await?;
+    super::list::room_reminder_buttons_remove(raw_buttons, &cmd_ctx.room).await;
+
     // Send successfull message or reaction.
     if cmd_ctx.bot_config().send_reactions {
         let mes = t!(
             format!("status.{}", target_status as i64),
             locale = &cmd_ctx.settings.room.room_lang
         );
+        /*
+        // so that subsequent actions don’t have to wait for the reaction to wink
+        let message_id_clone = message_id.to_owned();
+        let cmd_ctx_clone = cmd_ctx.clone();
+        let _ = tokio::spawn(async move {
+        */
         let _ = cmd_ctx.msng.react_wink_str(message_id.to_owned(), &mes).await;
     } else {
         // Sent a succesful message as a threaded Reply for clear visualization in the timeline.
@@ -714,11 +725,6 @@ async fn handle_status_update(
             let _ = cmd_ctx.msng.edit_message(&message_id, &new_msg).await;
         }
     }
-    
-    // Remove relations and buttons
-    let messages_ids = cmd_ctx.ctx.db_ctx.reminders.remove_and_get_relations_for_ids(vec![reminder.id.clone()]).await?;
-    let raw_buttons = cmd_ctx.ctx.db_ctx.reminders.remove_and_get_buttons(messages_ids).await?;
-    super::list::room_reminder_buttons_remove(raw_buttons, &cmd_ctx.room).await;
 
     Ok(())
 }
