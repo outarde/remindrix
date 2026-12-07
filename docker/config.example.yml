@@ -46,3 +46,8 @@ list_size: 30
 messages_for_pages: false
 # Send new pages for reminders list as replies in a thread.
 thread_for_pages: false
+
+# Add "Cancel" button for the newly created reminder.
+send_cancel_button: true
+# Strikes through the message text of the latest recurring reminder when the user marks it as sent.
+strikethrough_marked_sent: false
