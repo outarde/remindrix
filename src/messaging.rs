@@ -260,6 +260,19 @@ impl RoomMessenger {
         
         Ok(reaction_event_id)
     }
+    pub async fn react_str_with_event_id(
+        &self,
+        event_id: OwnedEventId,
+        reaction_str: &str
+    ) -> anyhow::Result<OwnedEventId> {
+        let annotation = Annotation::new(event_id, reaction_str.to_string());
+        let content = ReactionEventContent::new(annotation);
+        
+        let response = self.room.send(content).await?;
+        let reaction_event_id = response.response.event_id.to_owned();
+        
+        Ok(reaction_event_id)
+    }
     /// Send multiple reactions.
     pub async fn react_multiple(
         &self,

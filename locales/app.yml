@@ -1037,6 +1037,10 @@ status.3:
   zh: 取消
   ru: Отменено
   uk: Скасовано
+status.action.1:
+  en: Mark sent 🟢
+status.action.3:
+  en: Cancel ✖️
 
 status.updated.1:
   en: The reminder is marked as sent.

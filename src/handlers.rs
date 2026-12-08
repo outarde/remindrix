@@ -667,17 +667,14 @@ async fn handle_status_update(
 
     // Send successfull message or reaction.
     if cmd_ctx.bot_config().send_reactions {
-        let mes = t!(
-            format!("status.{}", target_status as i64),
-            locale = &cmd_ctx.settings.room.room_lang
-        );
-        /*
-        // so that subsequent actions don’t have to wait for the reaction to wink
-        let message_id_clone = message_id.to_owned();
-        let cmd_ctx_clone = cmd_ctx.clone();
-        let _ = tokio::spawn(async move {
-        */
-        let _ = cmd_ctx.msng.react_wink_str(message_id.to_owned(), &mes).await;
+        // Permanent reaction only for cancelled reminders; sent reminders are indicated within the text.
+        if target_status == ReminderStatus::Cancelled {
+            let mes = t!(
+                format!("status.{}", target_status as i64),
+                locale = &cmd_ctx.settings.room.room_lang
+            );
+            let _ = cmd_ctx.msng.react_str(message_id.to_owned(), &mes).await;
+        }
     } else {
         // Sent a succesful message as a threaded Reply for clear visualization in the timeline.
         // distinguish between recurring and not, RemindrNotifMessage and ReminderAddMessage.
@@ -705,6 +702,7 @@ async fn handle_status_update(
         let _ = cmd_ctx.msng.reply_with_event_id(&msg, reply).await;
     }
 
+    // Indicating for marked sent reminders (only recurring now).
     if target_status == ReminderStatus::Sent {
         // Strikethrough reminder's text or add 🟢.
         // There is no check whether a message belongs to a bot or a user so that it 
